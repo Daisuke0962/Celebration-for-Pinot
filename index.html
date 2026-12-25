@@ -93,19 +93,60 @@
       z-index: 1;
     }
 
-    /* シネマティックな画面切り替えベール */
-    .cinema-veil {
+    /* 派手めなシネマティック・トランジション（ページ移動時のみ） */
+    .cinema-transition {
       position: fixed;
       inset: 0;
-      background: radial-gradient(circle, rgba(240, 215, 156, 0.16) 0%, rgba(7, 15, 12, 0.92) 78%);
-      opacity: 0;
       pointer-events: none;
-      z-index: 40;
-      transition: opacity 0.42s ease;
+      z-index: 42;
+      opacity: 0;
+      overflow: hidden;
     }
 
-    .cinema-veil.active {
+    .cinema-transition::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 50% 50%, rgba(240, 215, 156, 0.28), rgba(6, 14, 11, 0.96) 72%);
+      transform: scale(1.18);
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+    }
+
+    .cinema-transition::after {
+      content: "";
+      position: absolute;
+      top: -20%;
+      left: -120%;
+      width: 75%;
+      height: 140%;
+      background: linear-gradient(
+        105deg,
+        transparent 0%,
+        rgba(240, 215, 156, 0.08) 38%,
+        rgba(255, 250, 232, 0.72) 50%,
+        rgba(240, 215, 156, 0.12) 62%,
+        transparent 100%
+      );
+      transform: skewX(-18deg);
+    }
+
+    .cinema-transition.active {
       opacity: 1;
+    }
+
+    .cinema-transition.active::before {
+      transform: scale(1);
+    }
+
+    .cinema-transition.active::after {
+      animation: lightSweep 0.78s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes lightSweep {
+      0% { left: -120%; opacity: 0.2; }
+      35% { opacity: 1; }
+      100% { left: 160%; opacity: 0; }
     }
 
     .signboard {
@@ -166,21 +207,25 @@
       letter-spacing: 0.08em;
     }
 
-    /* 童話の1ページごとのフェード＆ズーム演出 */
-    .scene-enter {
-      animation: sceneFadeIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+    /* ページ移動時のみ再生するドラマチック入場演出 */
+    .page-enter {
+      animation: pageDramaIn 0.95s cubic-bezier(0.16, 1, 0.3, 1) both;
     }
 
-    @keyframes sceneFadeIn {
+    @keyframes pageDramaIn {
       0% {
         opacity: 0;
-        transform: translateY(12px) scale(0.985);
-        filter: blur(3px);
+        transform: translateY(20px) scale(1.045);
+        filter: blur(8px) brightness(1.35);
+      }
+      55% {
+        opacity: 1;
+        filter: blur(1px) brightness(1.08);
       }
       100% {
         opacity: 1;
         transform: translateY(0) scale(1);
-        filter: blur(0);
+        filter: blur(0) brightness(1);
       }
     }
 
@@ -272,6 +317,19 @@
       padding: 3px 10px;
       border-radius: 999px;
       border: 1px solid rgba(198, 164, 92, 0.65);
+    }
+
+    .multi-callout {
+      display: inline-block;
+      margin: 0 0 10px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(110, 36, 44, 0.1);
+      border: 1.5px solid var(--burgundy);
+      color: var(--burgundy);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
     }
 
     .speech-bubble {
@@ -520,7 +578,7 @@
       border: 1px dashed rgba(23, 53, 44, 0.35);
       background: rgba(255, 255, 255, 0.72);
       font-size: 13px;
-      line-height: 1.8;
+      line-height: 1.85;
       color: var(--forest);
     }
 
@@ -548,7 +606,7 @@
 <body>
   <div class="light-rays" id="lightRays"></div>
   <canvas id="fxCanvas"></canvas>
-  <div class="cinema-veil" id="cinemaVeil"></div>
+  <div class="cinema-transition" id="cinemaTransition"></div>
 
   <div class="verdict-overlay" id="verdictOverlay" aria-live="polite">
     <div class="verdict-mark" id="verdictMark">◎</div>
@@ -559,9 +617,9 @@
   <main class="signboard">
     <section class="inner-frame">
       <header class="header">
-        <div class="chapter" id="chapterLabel">Chapter I · Prologue</div>
-        <h1 class="title" id="sceneTitle">Winter Journey</h1>
-        <p class="subtitle" id="sceneSubtitle">雪の道すがら、ほんのひと息の関門</p>
+        <div class="chapter" id="chapterLabel">Prologue</div>
+        <h1 class="title" id="sceneTitle">A Pause in the Snow</h1>
+        <p class="subtitle" id="sceneSubtitle">旅の途中で、ほんの少し手を温める夜</p>
       </header>
 
       <div id="app"></div>
@@ -606,6 +664,7 @@
         id: "q3",
         level: "中級",
         type: "multiple",
+        multiNotice: "★ 答えは2つあります ★",
         text: "かっちゃんが学生時代やっていたダンスジャンルは？",
         comment: "ストリートダンスは時間とお金に余裕ができるまでは封印します。でもシドニーでピノと社交ダンスしたいな。",
         options: ["ハウス", "ブレイキン", "ワック", "ヒップホップ"],
@@ -636,6 +695,7 @@
     let step = -2;
     let isJudging = false;
     let isTransitioning = false;
+    let animateNextPage = true;
     const responses = {};
 
     const app = document.getElementById("app");
@@ -647,41 +707,46 @@
     const verdictText = document.getElementById("verdictText");
     const verdictSub = document.getElementById("verdictSub");
     const lightRays = document.getElementById("lightRays");
-    const cinemaVeil = document.getElementById("cinemaVeil");
+    const cinemaTransition = document.getElementById("cinemaTransition");
 
     function transitionTo(nextStep) {
       if (isTransitioning) return;
       isTransitioning = true;
-      cinemaVeil.classList.add("active");
+      cinemaTransition.classList.remove("active");
+      void cinemaTransition.offsetWidth;
+      cinemaTransition.classList.add("active");
+
       setTimeout(() => {
         step = nextStep;
+        animateNextPage = true;
         render();
-        cinemaVeil.classList.remove("active");
-        setTimeout(() => {
-          isTransitioning = false;
-        }, 320);
-      }, 280);
+      }, 330);
+
+      setTimeout(() => {
+        cinemaTransition.classList.remove("active");
+        isTransitioning = false;
+      }, 820);
     }
 
     function setHeader() {
       if (step === -2) {
-        chapterLabel.textContent = "Chapter I · Prologue";
+        chapterLabel.textContent = "Prologue";
         sceneTitle.textContent = "A Pause in the Snow";
         sceneSubtitle.textContent = "旅の途中で、ほんの少し手を温める夜";
       } else if (step === -1) {
-        chapterLabel.textContent = "Chapter II · The Rule";
+        chapterLabel.textContent = "The Rule";
         sceneTitle.textContent = "Five Memory Keys";
         sceneSubtitle.textContent = "甘い休息の扉を開くための案内";
       } else if (step >= 0 && step < QUESTIONS.length) {
-        chapterLabel.textContent = `Chapter III · Trial ${step + 1}`;
+        chapterLabel.textContent = `Quiz ${step + 1}`;
         sceneTitle.textContent = "Memory Gate";
         sceneSubtitle.textContent = "ふたりの時間をたどる問いかけ";
       } else if (step === QUESTIONS.length) {
-        chapterLabel.textContent = "Chapter IV · Result";
+        chapterLabel.textContent = "Result";
         sceneTitle.textContent = "Light at the Crossing";
         sceneSubtitle.textContent = "問いかけの行方";
       } else {
-        chapterLabel.textContent = "Chapter V · Epilogue";
+        chapterLabel.textContent = "Epilogue";
         sceneTitle.textContent = "Before the Letter";
         sceneSubtitle.textContent = "休息のあとに、本当の続きへ";
       }
@@ -718,10 +783,12 @@
 
     function render() {
       setHeader();
+      const enterClass = animateNextPage ? "page-enter" : "";
+      animateNextPage = false;
 
       if (step === -2) {
         app.innerHTML = `
-          <div class="story-box scene-enter">
+          <div class="story-box ${enterClass}">
             <p class="story-line" id="s1">雪の降る道すがら、ふたりの歩幅が少しだけズレた夜。</p>
             <p class="story-line" id="s2">立ち止まり、見つめ直し、それでも同じ方角へ歩き出すために手渡された贈り物たち。</p>
             <p class="story-line" id="s3">まだ道の途中だからこそ、先へ進む前にほんの少しだけ手を温める時間が必要だった。</p>
@@ -744,7 +811,7 @@
 
       if (step === -1) {
         app.innerHTML = `
-          <div class="story-box scene-enter">
+          <div class="story-box ${enterClass}">
             <p class="story-line show" style="margin-bottom:8px;">
               この先は、ふたりの記憶をたどる<strong>5つのクイズ</strong>。
             </p>
@@ -770,12 +837,12 @@
       }
 
       if (step === QUESTIONS.length) {
-        renderResult();
+        renderResult(enterClass);
         return;
       }
 
       if (step > QUESTIONS.length) {
-        renderEnding();
+        renderEnding(enterClass);
         return;
       }
 
@@ -807,11 +874,12 @@
           : Array.isArray(current) && current.length > 0;
 
       app.innerHTML = `
-        <div class="scene-enter">
+        <div class="${enterClass}">
           <div class="progress-row">
             <span class="badge">${q.level}</span>
             <span>第 ${step + 1} / ${QUESTIONS.length} 問</span>
           </div>
+          ${q.multiNotice ? `<div class="multi-callout">${q.multiNotice}</div>` : ""}
           <h2 class="question">${q.text}</h2>
           <div class="speech-bubble">
             <div class="speaker">かっちゃん</div>
@@ -845,6 +913,7 @@
                 ? prev.filter((x) => x !== opt)
                 : [...prev, opt];
             }
+            // 選択肢クリック時はトランジション演出なしで即更新
             render();
           });
         });
@@ -859,7 +928,7 @@
       };
     }
 
-    function renderResult() {
+    function renderResult(enterClass) {
       const results = QUESTIONS.map((q) => ({ q, ok: isCorrect(q) }));
       const score = results.filter((r) => r.ok).length;
       const passed = score >= 3;
@@ -871,7 +940,7 @@
       }
 
       app.innerHTML = `
-        <div class="result-card scene-enter">
+        <div class="result-card ${enterClass}">
           <div class="score-num">${score} <span style="font-size:18px;">/ ${QUESTIONS.length} 問正解</span></div>
 
           <div class="reward-box ${passed ? "" : "fail"}">
@@ -915,14 +984,13 @@
       document.getElementById("toEndingBtn").onclick = () => transitionTo(QUESTIONS.length + 1);
     }
 
-    function renderEnding() {
+    function renderEnding(enterClass) {
       const results = QUESTIONS.map((q) => ({ q, ok: isCorrect(q) }));
       const score = results.filter((r) => r.ok).length;
       const passed = score >= 3;
 
       app.innerHTML = `
-        <div class="story-box scene-enter">
-          <p class="story-line show">小さな休息の灯りがともる。</p>
+        <div class="story-box ${enterClass}">
           <p class="story-line show">
             正解でも、少し迷ったとしても――ここまで一緒に歩いてきたこと自体が、この旅の答え。
             まずは温かい飲み物と甘いひとときで、冷えた息を整えてほしい。
@@ -942,8 +1010,9 @@
           }
 
           <div class="ending-note">
-            そして、ひと息つき終えたなら、<strong>次の紙きれ</strong>を手に取ってみて。<br />
-            そこには、言葉にしきれなかった想いを綴った<strong>3つ目の贈り物</strong>への案内が待っている。
+            ひと息つき終えたなら、<strong>次の贈り物</strong>をみてみよう。<br />
+            そこには、言葉にしきれなかった想いを綴った<br />
+            3つ目の贈り物への案内が待っている。
           </div>
 
           <p class="story-line accent show" style="margin-top:16px;">
