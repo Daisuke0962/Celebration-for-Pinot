@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="theme-color" content="#1d2738" />
-<title>雪の夜の、五つの窓</title>
+<title>2つ目の贈り物</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Kaisei+Decol:wght@400;700&family=Zen+Old+Mincho:wght@400;700&display=swap" rel="stylesheet" />
@@ -373,7 +373,7 @@ function coverPage() {
   return `<svg class="emblem" viewBox="0 0 220 220" aria-hidden="true"><g fill="none" stroke="#efdcb4" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" filter="url(#ink)"><circle cx="110" cy="110" r="72"/><circle cx="110" cy="110" r="67" stroke-width=".8"/>
   ${Array.from({length:22},(_,i)=>`<g transform="rotate(${i*360/22} 110 110) translate(110 28)"><path d="M0 8C-10 4-11-6-4-13C3-8 5 0 0 8ZM0 8C8 7 14 2 15-5" ${i%2?'fill="#efdcb4" fill-opacity=".22"':""}/>${i%3===0?'<circle cx="15" cy="-7" r="2.600" fill="#efdcb4"/>':""}</g>`).join("")}
   <path d="M84 156V114L110 88L136 114V156M76 120L110 84L144 120M126 101V88H134V109M103 156V142a7 7 0 0 1 14 0V156"/><path d="M102 128V116a8 8 0 0 1 16 0V128Z" fill="#f5cd76" stroke-width="1.400"/><path d="M110 108V128M102 119H118" stroke="#8c3b36" stroke-width="1.300"/><path d="M50 156Q80 150 110 156T170 156"/><path d="M62 154l9-26 9 26M66 142l5-7 5 7M142 154l8-22 8 22"/><path d="M130 60a11 11 0 1 0 10 17a10 10 0 0 1-10-17z" fill="#efdcb4"/><path d="M78 74v8M74 78h8M94 60v6M91 63h6M156 96v6M153 99h6M62 104v6M59 107h6"/></g></svg>
-  <h1>雪の夜の<br>五つの窓</h1><p>ある冬の、ちいさな物語</p><button type="button" class="btn" id="go">本をひらく</button>`;
+  <h1>2つ目の<br>贈り物</h1><p>ある冬の夜に....</p><button type="button" class="btn" id="go">本をひらく</button>`;
 }
 
 function prologue() {
@@ -391,7 +391,7 @@ function prologue() {
 function rules() {
   return heading("村のいいつたえ", "五つの窓のきまり") + `<div class="art night">${village()}</div>
     <p class="center push">かっちゃんにまつわる五つの問い。<br>答えるたび、窓に灯りがともります。</p>
-    <div class="promise"><b>五つのうち、三つともれば</b><span>お菓子屋さんの扉がひらき、<br>ミスタードーナツ 500円分の贈りものが。</span></div>
+    <div class="promise"><b>五問中、三問正解すれば</b><span>扉がひらき、<br>ささやかなドーナツの贈りものが。</span></div>
     <button type="button" class="btn" id="go">最初の窓へ</button>`;
 }
 
