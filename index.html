@@ -12,13 +12,13 @@
   />
   <style>
     :root {
-      --bg-dark: #10231d;
+      --bg-dark: #0d1e19;
       --panel-cream: #f4efe4;
       --panel-paper: #fbf8f1;
       --ink: #1e2723;
       --muted: #5d6862;
       --gold: #c6a45c;
-      --gold-bright: #e3c888;
+      --gold-bright: #ebd397;
       --burgundy: #6e242c;
       --forest: #17352c;
       --ok: #245c44;
@@ -33,14 +33,62 @@
       margin: 0;
       min-height: 100dvh;
       background:
-        radial-gradient(circle at 50% 0%, rgba(198, 164, 92, 0.16), transparent 55%),
-        linear-gradient(180deg, #0c1a16 0%, var(--bg-dark) 100%);
+        radial-gradient(circle at 50% 0%, rgba(235, 211, 151, 0.2), transparent 55%),
+        linear-gradient(180deg, #091411 0%, var(--bg-dark) 100%);
       color: var(--ink);
       font-family: "Shippori Mincho", Georgia, serif;
       display: flex;
       justify-content: center;
       align-items: center;
       padding: 18px 14px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* 上部から降り注ぐ光のレイヤー */
+    .light-rays {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        conic-gradient(
+          from 165deg at 50% -10%,
+          transparent 0deg,
+          rgba(235, 211, 151, 0.08) 12deg,
+          transparent 24deg,
+          rgba(255, 248, 226, 0.11) 34deg,
+          transparent 48deg,
+          rgba(235, 211, 151, 0.06) 62deg,
+          transparent 80deg
+        );
+      filter: blur(10px);
+      animation: rayShift 9s ease-in-out infinite alternate;
+    }
+
+    .light-rays.celebrate {
+      animation: rayBurst 2.4s ease-out forwards;
+    }
+
+    @keyframes rayShift {
+      0% { opacity: 0.55; transform: translateX(-3%) scale(1); }
+      100% { opacity: 1; transform: translateX(3%) scale(1.04); }
+    }
+
+    @keyframes rayBurst {
+      0% { opacity: 0.6; filter: blur(10px); }
+      45% { opacity: 1; filter: blur(4px); }
+      100% { opacity: 0.8; filter: blur(8px); }
+    }
+
+    /* 雪のキャンバス */
+    #snowCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
     }
 
     .signboard {
@@ -51,8 +99,11 @@
       border-radius: 10px;
       padding: 8px;
       box-shadow:
-        0 20px 50px rgba(0, 0, 0, 0.55),
-        inset 0 0 0 1px rgba(198, 164, 92, 0.45);
+        0 24px 60px rgba(0, 0, 0, 0.65),
+        0 0 36px rgba(198, 164, 92, 0.16),
+        inset 0 0 0 1px rgba(198, 164, 92, 0.5);
+      position: relative;
+      z-index: 2;
     }
 
     .inner-frame {
@@ -61,6 +112,7 @@
       border-radius: 6px;
       padding: 22px 18px 24px;
       position: relative;
+      overflow: hidden;
     }
 
     .header {
@@ -95,6 +147,34 @@
       letter-spacing: 0.08em;
     }
 
+    /* オープニング物語演出 */
+    .prologue {
+      text-align: center;
+      padding: 12px 4px 6px;
+    }
+
+    .prologue-line {
+      opacity: 0;
+      transform: translateY(10px);
+      font-size: 14px;
+      line-height: 1.9;
+      color: var(--ink);
+      margin: 0 0 12px;
+      transition: opacity 0.9s ease, transform 0.9s ease;
+    }
+
+    .prologue-line.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .prologue-line.em {
+      color: var(--burgundy);
+      font-weight: 700;
+      font-size: 15px;
+      margin-top: 6px;
+    }
+
     .progress-row {
       display: flex;
       justify-content: space-between;
@@ -115,7 +195,6 @@
       border: 1px solid rgba(198, 164, 92, 0.6);
     }
 
-    /* クラシカルな吹き出し演出 */
     .speech-bubble {
       position: relative;
       background: #f5efe1;
@@ -164,12 +243,6 @@
       font-weight: 600;
       margin: 6px 0 14px;
       color: var(--ink);
-    }
-
-    .hint {
-      font-size: 12px;
-      color: var(--muted);
-      margin: -8px 0 14px;
     }
 
     .options {
@@ -254,15 +327,69 @@
       cursor: not-allowed;
     }
 
-    .btn-secondary {
-      background: transparent;
-      color: var(--forest);
-      border: 1px solid rgba(23, 53, 44, 0.35);
-      border-radius: 6px;
-      padding: 13px 14px;
-      font-family: inherit;
-      font-size: 14px;
-      cursor: pointer;
+    /* 1問ごとの大きな正誤演出 */
+    .verdict-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 24px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .verdict-overlay.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .verdict-overlay.ok {
+      background: radial-gradient(circle, rgba(235, 211, 151, 0.35) 0%, rgba(13, 40, 31, 0.92) 70%);
+    }
+
+    .verdict-overlay.ng {
+      background: radial-gradient(circle, rgba(168, 49, 60, 0.32) 0%, rgba(24, 10, 14, 0.93) 72%);
+    }
+
+    .verdict-mark {
+      font-family: "Cinzel", serif;
+      font-size: 86px;
+      line-height: 1;
+      transform: scale(0.4);
+      transition: transform 0.38s cubic-bezier(0.2, 1.35, 0.35, 1);
+    }
+
+    .verdict-overlay.show .verdict-mark {
+      transform: scale(1);
+    }
+
+    .verdict-overlay.ok .verdict-mark {
+      color: var(--gold-bright);
+      text-shadow: 0 0 28px rgba(235, 211, 151, 0.85);
+    }
+
+    .verdict-overlay.ng .verdict-mark {
+      color: #f3a6ad;
+      text-shadow: 0 0 22px rgba(168, 49, 60, 0.7);
+    }
+
+    .verdict-text {
+      margin-top: 12px;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: #fbf8f1;
+    }
+
+    .verdict-sub {
+      margin-top: 8px;
+      font-size: 13px;
+      color: rgba(251, 248, 241, 0.82);
     }
 
     .result-card {
@@ -284,23 +411,26 @@
       border-radius: 6px;
       border: 1px solid var(--gold);
       background: #f5efe1;
+      box-shadow: 0 0 24px rgba(198, 164, 92, 0.25);
     }
 
     .reward-box.fail {
       border-color: rgba(125, 37, 43, 0.4);
       background: #faf1f1;
+      box-shadow: none;
     }
 
     .gift-link {
       display: inline-block;
-      margin-top: 10px;
-      padding: 11px 18px;
+      margin-top: 12px;
+      padding: 12px 20px;
       background: var(--burgundy);
       color: #fff;
       text-decoration: none;
       border-radius: 6px;
       font-size: 14px;
       letter-spacing: 0.06em;
+      border: 1px solid var(--gold-bright);
     }
 
     .review-list {
@@ -325,6 +455,15 @@
   </style>
 </head>
 <body>
+  <div class="light-rays" id="lightRays"></div>
+  <canvas id="snowCanvas"></canvas>
+
+  <div class="verdict-overlay" id="verdictOverlay" aria-live="polite">
+    <div class="verdict-mark" id="verdictMark">○</div>
+    <div class="verdict-text" id="verdictText">正解！</div>
+    <div class="verdict-sub" id="verdictSub"></div>
+  </div>
+
   <main class="signboard">
     <section class="inner-frame">
       <header class="header">
@@ -340,8 +479,7 @@
   </main>
 
   <script>
-    // ここを実際のミスドギフトURLに差し替えてください
-    const GIFT_URL = "https://example.com/mister-donut-500";
+    const GIFT_URL = "https://misterdonut.e-gift.co/c/EYuejkz5PpNV27QB/1";
 
     const QUESTIONS = [
       {
@@ -377,7 +515,6 @@
         level: "中級",
         type: "multiple",
         text: "かっちゃんが学生時代やっていたダンスジャンルは？",
-        hint: "当てはまるものをすべて選んでください（複数選択可）",
         comment: "ストリートダンスは時間とお金に余裕ができるまでは封印します。でもシドニーでピノと社交ダンスしたいな。",
         options: ["ハウス", "ブレイキン", "ワック", "ヒップホップ"],
         answer: ["ハウス", "ワック"]
@@ -396,7 +533,6 @@
         level: "最終問題",
         type: "date",
         text: "僕たちが付き合った日は？",
-        hint: "2026年のカレンダーから選択してください",
         comment: "ぴ～のちゃん♡この問題で有終の美を飾ってください♪",
         min: "2026-01-01",
         max: "2026-12-31",
@@ -404,25 +540,65 @@
       }
     ];
 
-    let step = -1; // -1: スタート, 0..4: 問題, 5: 結果
+    let step = -1; // -1: オープニング物語, 0..4: 問題, 5: 結果
+    let isJudging = false;
     const responses = {};
 
     const app = document.getElementById("app");
+    const verdictOverlay = document.getElementById("verdictOverlay");
+    const verdictMark = document.getElementById("verdictMark");
+    const verdictText = document.getElementById("verdictText");
+    const verdictSub = document.getElementById("verdictSub");
+    const lightRays = document.getElementById("lightRays");
+
+    function isCorrect(q) {
+      const val = responses[q.id];
+      if (q.type === "date") {
+        return val === q.answer;
+      }
+      if (!Array.isArray(val)) return false;
+      const a = [...val].sort().join("|");
+      const b = [...q.answer].sort().join("|");
+      return a === b;
+    }
+
+    function showVerdict(ok, level, callback) {
+      isJudging = true;
+      verdictOverlay.className = `verdict-overlay show ${ok ? "ok" : "ng"}`;
+      verdictMark.textContent = ok ? "◎" : "✕";
+      verdictText.textContent = ok ? "正解！" : "不正解…";
+      verdictSub.textContent = ok
+        ? `${level}の鍵に、金色の光が灯りました`
+        : `${level}の鍵は、まだ少し固いようです`;
+
+      setTimeout(() => {
+        verdictOverlay.classList.remove("show");
+        setTimeout(() => {
+          isJudging = false;
+          callback();
+        }, 240);
+      }, 1150);
+    }
 
     function render() {
       if (step === -1) {
         app.innerHTML = `
-          <div class="result-card">
-            <p class="question" style="margin-top:0;">ようこそ、冬の旅人へ。</p>
-            <p style="font-size:14px;line-height:1.75;color:var(--muted);">
-              5つの問いに答えて、扉の鍵を開けてください。<br />
-              <strong>3問以上正解</strong>で、道中の「小さな休息」をお渡しします。
-            </p>
+          <div class="prologue">
+            <p class="prologue-line" id="p1">冷たい風が吹き抜ける冬の夜、ふたりの旅路は少しだけ足並みを乱していた。</p>
+            <p class="prologue-line" id="p2">立ち止まり、振り返り、それでも隣を歩くために差し出された三つの贈り物。</p>
+            <p class="prologue-line" id="p3">雪明かりの奥に見えた小さな扉――それが、今夜だけの休息「HOTEL K」。</p>
+            <p class="prologue-line em" id="p4">── 物語の続きへ、チェックインしますか？</p>
             <div class="actions">
-              <button class="btn-primary" id="startBtn">チェックイン（開始）</button>
+              <button class="btn-primary" id="startBtn">扉を押す</button>
             </div>
           </div>
         `;
+        ["p1", "p2", "p3", "p4"].forEach((id, idx) => {
+          setTimeout(() => {
+            const el = document.getElementById(id);
+            if (el) el.classList.add("show");
+          }, 260 + idx * 520);
+        });
         document.getElementById("startBtn").onclick = () => {
           step = 0;
           render();
@@ -468,16 +644,14 @@
           <span>第 ${step + 1} / ${QUESTIONS.length} 問</span>
         </div>
         <h2 class="question">${q.text}</h2>
-        ${q.hint ? `<p class="hint">${q.hint}</p>` : ""}
         <div class="speech-bubble">
           <div class="speaker">かっちゃん</div>
           <div>${q.comment}</div>
         </div>
         ${bodyHtml}
         <div class="actions">
-          ${step > 0 ? `<button type="button" class="btn-secondary" id="prevBtn">戻る</button>` : ""}
           <button type="button" class="btn-primary" id="nextBtn" ${canNext ? "" : "disabled"}>
-            ${step === QUESTIONS.length - 1 ? "鍵を開ける" : "次へ"}
+            ${step === QUESTIONS.length - 1 ? "最後の鍵を開ける" : "回答を確定する"}
           </button>
         </div>
       `;
@@ -491,6 +665,7 @@
       } else {
         app.querySelectorAll(".option-btn").forEach((btn) => {
           btn.addEventListener("click", () => {
+            if (isJudging) return;
             const opt = btn.dataset.opt;
             if (q.type === "single") {
               responses[q.id] = [opt];
@@ -505,35 +680,26 @@
         });
       }
 
-      const prevBtn = document.getElementById("prevBtn");
-      if (prevBtn) {
-        prevBtn.onclick = () => {
-          step -= 1;
-          render();
-        };
-      }
-
       document.getElementById("nextBtn").onclick = () => {
-        step += 1;
-        render();
+        if (isJudging) return;
+        const ok = isCorrect(q);
+        showVerdict(ok, q.level, () => {
+          step += 1;
+          render();
+        });
       };
-    }
-
-    function isCorrect(q) {
-      const val = responses[q.id];
-      if (q.type === "date") {
-        return val === q.answer;
-      }
-      if (!Array.isArray(val)) return false;
-      const a = [...val].sort().join("|");
-      const b = [...q.answer].sort().join("|");
-      return a === b;
     }
 
     function renderResult() {
       const results = QUESTIONS.map((q) => ({ q, ok: isCorrect(q) }));
       const score = results.filter((r) => r.ok).length;
       const passed = score >= 3;
+
+      if (passed) {
+        lightRays.classList.remove("celebrate");
+        void lightRays.offsetWidth;
+        lightRays.classList.add("celebrate");
+      }
 
       app.innerHTML = `
         <div class="result-card">
@@ -547,7 +713,7 @@
                   <div style="font-weight:700;color:var(--forest);font-size:16px;">扉が開きました — 小さな休息</div>
                   <p style="font-size:13px;line-height:1.7;margin:8px 0 0;">
                     ミスタードーナツ 500円分ギフトを解放しました。<br />
-                    旅の途中で、あたたかいひとときをどうぞ。
+                    雪明かりのなかで、あたたかいひとときをどうぞ。
                   </p>
                   <a class="gift-link" href="${GIFT_URL}" target="_blank" rel="noopener noreferrer">
                     ギフトを受け取る（500円分）
@@ -556,8 +722,7 @@
                 : `
                   <div style="font-weight:700;color:var(--ng);font-size:16px;">鍵はまだ閉ざされています</div>
                   <p style="font-size:13px;line-height:1.7;margin:8px 0 0;">
-                    今回はギフトの解放には届きませんでした（3問以上で解放）。<br />
-                    もう一度、記憶をたどってみますか？
+                    今回はギフトの解放には届きませんでした（3問以上で解放）。
                   </p>
                 `
             }
@@ -574,20 +739,54 @@
               )
               .join("")}
           </div>
-
-          <div class="actions">
-            <button type="button" class="btn-secondary" id="retryBtn" style="width:100%;">もう一度挑戦する</button>
-          </div>
         </div>
       `;
-
-      document.getElementById("retryBtn").onclick = () => {
-        Object.keys(responses).forEach((k) => delete responses[k]);
-        step = 0;
-        render();
-      };
     }
 
+    // 雪パーティクル演出
+    const canvas = document.getElementById("snowCanvas");
+    const ctx = canvas.getContext("2d");
+    let flakes = [];
+
+    function resizeSnow() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const count = Math.min(95, Math.max(45, Math.floor(canvas.width / 16)));
+      flakes = Array.from({ length: count }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: 1.2 + Math.random() * 2.8,
+        vy: 0.55 + Math.random() * 1.2,
+        vx: -0.35 + Math.random() * 0.7,
+        drift: Math.random() * Math.PI * 2,
+        alpha: 0.25 + Math.random() * 0.65
+      }));
+    }
+
+    function drawSnow() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const f of flakes) {
+        f.drift += 0.015;
+        f.y += f.vy;
+        f.x += f.vx + Math.sin(f.drift) * 0.35;
+        if (f.y > canvas.height + 8) {
+          f.y = -8;
+          f.x = Math.random() * canvas.width;
+        }
+        if (f.x > canvas.width + 8) f.x = -8;
+        if (f.x < -8) f.x = canvas.width + 8;
+
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(251, 248, 241, ${f.alpha})`;
+        ctx.fill();
+      }
+      requestAnimationFrame(drawSnow);
+    }
+
+    window.addEventListener("resize", resizeSnow);
+    resizeSnow();
+    drawSnow();
     render();
   </script>
 </body>
