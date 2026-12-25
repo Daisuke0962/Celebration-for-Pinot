@@ -20,7 +20,7 @@
 html{-webkit-text-size-adjust:100%}
 body{margin:0;min-height:100vh;min-height:100dvh;background:var(--night);color:var(--ink);
   font-family:var(--body);display:flex;justify-content:center;align-items:center;
-  padding:20px 12px;overflow-x:hidden;overflow-x:clip;line-break:strict}
+  padding:8px;overflow-x:hidden;overflow-x:clip;line-break:strict}
 #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
 .defs{position:absolute;width:0;height:0}
 svg{display:block}
@@ -29,7 +29,7 @@ svg{display:block}
 .book{position:relative;z-index:1;width:100%;max-width:452px;background:var(--redd);
   padding:9px 12px 11px 9px;border-radius:5px 9px 9px 5px;perspective:1700px;
   box-shadow:0 22px 50px rgba(6,10,20,.55),inset 0 0 0 1px rgba(0,0,0,.25)}
-.page{position:relative;min-height:612px;padding:32px 27px 46px;border-radius:2px 5px 5px 2px;
+.page{position:relative;display:flex;flex-direction:column;min-height:min(calc(100vh - 36px),690px);min-height:min(calc(100svh - 36px),690px);padding:24px 24px 28px;border-radius:2px 5px 5px 2px;
   background-color:var(--paper);
   background-image:linear-gradient(90deg,rgba(82,55,28,.24),rgba(82,55,28,.05) 6%,transparent 13%),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .3 0 0 0 0 .16 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
@@ -39,7 +39,6 @@ svg{display:block}
 .corner{position:absolute;width:46px;height:46px;color:var(--ink);background:none;pointer-events:none}
 .corner.a{top:7px;left:7px}.corner.b{top:7px;right:7px;transform:scaleX(-1)}
 .corner.c{bottom:7px;left:7px;transform:scaleY(-1)}.corner.d{bottom:7px;right:7px;transform:scale(-1)}
-.folio{position:absolute;bottom:19px;left:0;right:0;text-align:center;font-size:13px;color:var(--soft);letter-spacing:.2em}
 
 /* めくれるページ */
 .leaf{position:absolute;z-index:5;top:9px;left:9px;right:12px;transform-origin:0 50%;
@@ -65,52 +64,56 @@ svg{display:block}
 .cover .btn{width:auto;padding:12px 34px;background:transparent;border-color:#efdcb4;color:#efdcb4;box-shadow:none}
 .cover .btn:hover{background:rgba(239,220,180,.12)}
 
+/* 挿絵は、画面の空きに合わせて伸び縮みする */
+.art{flex:1 1 0;min-height:58px;margin:0 0 8px;position:relative}
+.art svg{position:absolute;inset:0;width:100%;height:100%;margin:0}
+.art.night{min-height:128px;max-height:calc((min(100vw,468px) - 80px)*.6);margin:0 0 12px;border:1px solid var(--ink);padding:4px}
+.art.night svg{inset:4px;width:calc(100% - 8px);height:calc(100% - 8px)}
+.push{margin-top:auto!important}
+
 /* 文章 */
 .chapter{text-align:center;font:400 15px/1.5 var(--disp);color:var(--red);letter-spacing:.2em;margin:0}
-.title{text-align:center;font:700 25px/1.5 var(--disp);letter-spacing:.06em;margin:2px 0 0}
-.rule{width:150px;margin:8px auto 18px;color:var(--soft)}
-.tale p{font-size:16px;line-height:2;margin:0 0 11px;animation:ink 1.1s ease both;animation-delay:calc(.45s + var(--i,0)*.42s)}
-.tale .last{color:var(--red);text-align:center;font-family:var(--disp);margin-top:18px}
+.title{text-align:center;font:700 23px/1.4 var(--disp);letter-spacing:.06em;margin:2px 0 0}
+.rule{flex:none;width:140px;margin:5px auto 12px;color:var(--soft)}
+.tale{margin:auto 0}
+.tale p{font-size:16px;line-height:1.95;margin:0 0 12px;animation:ink 1.1s ease both;animation-delay:calc(.45s + var(--i,0)*.42s)}
+.tale .last{color:var(--red);text-align:center;font-family:var(--disp);margin:16px 0 0}
 @keyframes ink{from{opacity:0}to{opacity:1}}
-.cap{float:left;width:58px;height:58px;margin:5px 11px 2px 0}
+.cap{float:left;width:50px;height:50px;margin:3px 10px 0 0}
 .cap text{font-family:var(--disp);font-weight:700}
-.plate{margin:0 auto 14px;width:100%}
-.plate.night{border:1px solid var(--ink);padding:4px;background:var(--paper)}
 
 .title,.score,.promise b,.tale .last,.center b,.opt,.verdict p{text-wrap:balance;word-break:auto-phrase}
 /* きまり */
-.promise{text-align:center;margin:18px 0;padding:16px 6px;border-top:3px double var(--soft);border-bottom:3px double var(--soft)}
+.promise{text-align:center;margin:2px 0 10px;padding:9px 4px;border-top:3px double var(--soft);border-bottom:3px double var(--soft)}
 .promise b{display:block;font:700 21px/1.6 var(--disp);color:var(--red)}
-.promise span{font-size:15px;line-height:1.9}
-.hints{list-style:none;margin:0;padding:0;font-size:14.5px;line-height:1.8;color:var(--soft)}
-.hints li{padding-left:1.4em;position:relative}
-.hints li::before{content:"❧";position:absolute;left:0;color:var(--fir)}
+.promise span{font-size:15px;line-height:1.7}
 
 /* 問い */
-.qhead{display:flex;justify-content:space-between;align-items:center;margin:8px 10px 10px}
+.qhead{display:flex;justify-content:space-between;align-items:center;margin:4px 14px 6px}
 .qhead .chapter{letter-spacing:.12em}
 .qhead small{font:400 14px var(--body);color:var(--soft);margin-left:.7em;letter-spacing:.05em}
 .panes{display:flex;gap:5px}
 .panes svg{width:15px;height:21px}
-.question{font:700 18px/1.75 var(--disp);margin:0 0 14px;min-height:66px;display:flow-root}
-.notice{text-align:center;color:var(--red);font:700 16px var(--disp);margin:0 0 10px}
-.whisper{position:relative;margin:0 0 20px;padding:11px 14px;border:1px solid var(--soft);border-radius:14px 12px 15px 11px;background:rgba(255,252,242,.6);font-size:14.5px;line-height:1.75}
-.whisper b{display:block;color:var(--red);font:700 14px var(--disp)}
+.question{font:700 17px/1.6 var(--disp);margin:0 0 8px;min-height:54px;display:flow-root}
+.notice{text-align:center;color:var(--red);font:700 16px var(--disp);margin:0 0 7px}
+.whisper{position:relative;margin:0 0 14px;padding:7px 12px;border:1px solid var(--soft);border-radius:14px 12px 15px 11px;background:rgba(255,252,242,.6);font-size:14px;line-height:1.6}
+.whisper b{color:var(--red);font-family:var(--disp);margin-right:.7em}
 .whisper::after{content:"";position:absolute;left:28px;bottom:-7px;width:12px;height:12px;background:#f8f1e1;border:solid var(--soft);border-width:0 1px 1px 0;transform:rotate(45deg)}
-.options{display:grid;gap:9px}
-.opt{display:flex;align-items:center;gap:11px;width:100%;min-height:50px;text-align:left;padding:9px 14px;
-  font:400 16px/1.5 var(--body);color:var(--ink);background:rgba(255,252,242,.55);cursor:pointer;
+.options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opt{display:flex;align-items:center;gap:5px;width:100%;min-height:48px;text-align:left;padding:5px 6px;
+  font:400 14px/1.35 var(--body);color:var(--ink);background:rgba(255,252,242,.55);cursor:pointer;
   border:1px solid var(--soft);border-radius:3px 9px 4px 8px;transition:background .25s,color .25s}
-.opt svg{flex:none;width:20px;height:20px;color:var(--soft)}
+.opt{overflow-wrap:anywhere}
+.opt svg{flex:none;width:14px;height:14px;color:var(--soft)}
 .opt .fill{opacity:0;transition:opacity .25s}
 @media(hover:hover){.opt:hover{background:#fffaf0}}
 .opt[aria-pressed=true]{background:var(--fir);border-color:var(--fir);color:#fbf4e2}
 .opt[aria-pressed=true] svg{color:var(--lamp)}
 .opt[aria-pressed=true] .fill{opacity:1}
-.date label{display:block;font-size:14.5px;color:var(--soft);margin-bottom:7px}
-.date input{display:block;width:100%;min-width:0;height:52px;padding:0 14px;font:400 17px var(--body);color:var(--ink);
+.date label{display:block;font-size:14.5px;color:var(--soft);margin-bottom:5px}
+.date input{display:block;width:100%;min-width:0;height:48px;padding:0 14px;font:400 17px var(--body);color:var(--ink);
   background:#fcf7ea;border:1px solid var(--soft);border-radius:3px 9px 4px 8px;-webkit-appearance:none;appearance:none}
-.btn{display:block;width:100%;margin-top:20px;min-height:52px;padding:12px 18px;cursor:pointer;
+.btn{display:block;flex:none;width:100%;margin-top:12px;min-height:48px;padding:9px 18px;cursor:pointer;
   font:700 17px var(--disp);letter-spacing:.1em;color:#fbf0da;background:var(--red);
   border:1px solid var(--redd);border-radius:4px 10px 5px 9px;box-shadow:inset 0 0 0 3px var(--red),inset 0 0 0 4px rgba(251,240,218,.45);transition:background .2s,opacity .25s}
 .btn:disabled{opacity:.4;cursor:default}
@@ -129,23 +132,29 @@ svg{display:block}
 
 /* 結び */
 .score{text-align:center;font:700 18px/1.7 var(--disp);margin:4px 0 8px}
-.center{text-align:center;font-size:15.5px;line-height:1.95;margin:0 0 14px}
+.center{text-align:center;font-size:15px;line-height:1.8;margin:0 0 10px}
 .center b{font-family:var(--disp);font-size:18px;color:var(--red)}
-.review{list-style:none;margin:0;padding:14px 0 0;border-top:3px double var(--soft);display:grid;gap:9px;font-size:14px;line-height:1.65}
-.review li{display:flex;gap:10px}
-.review svg{flex:none;width:15px;height:21px;margin-top:1px}
-.review .ng{color:var(--soft)}
-.review b{font-weight:700}
 .door{transform-box:fill-box;transform-origin:0 50%;animation:door 1.5s 1.1s cubic-bezier(.5,0,.3,1) both}
 @keyframes door{from{transform:none}to{transform:scaleX(.16) skewY(-9deg)}}
-.ticket{display:block;position:relative;margin:4px 0 20px;padding:18px 16px 20px;text-align:center;text-decoration:none;color:var(--ink);
+.ticket{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 10px;position:relative;margin:0 0 12px;padding:13px 16px;text-align:left;text-decoration:none;color:var(--ink);
   background:#fcf5e2;border:1px solid var(--ink);outline:1px dashed var(--soft);outline-offset:-7px;
   box-shadow:0 4px 0 -1px rgba(56,48,42,.18);animation:ink 1s 2.1s ease both}
 .ticket small{display:block;font:400 14px var(--disp);color:var(--red);letter-spacing:.14em}
-.ticket strong{display:block;font:700 21px/1.6 var(--disp)}
-.ticket span{display:inline-block;margin-top:8px;padding:9px 24px;background:var(--red);color:#fbf0da;font:700 16px var(--disp);border-radius:4px 10px 5px 9px}
-.next{border-top:3px double var(--soft);padding-top:14px}
-@media(max-width:360px){.page{padding-left:22px;padding-right:22px}.question{font-size:17px}.title{font-size:20px}.tale .last{font-size:15px}.promise b{font-size:19px}}
+.ticket strong{display:block;font:700 17px/1.45 var(--disp)}
+.ticket span{padding:10px 16px;background:var(--red);color:#fbf0da;font:700 16px var(--disp);border-radius:4px 10px 5px 9px}
+@media(max-width:345px){.page{padding-left:20px;padding-right:20px}.title{font-size:20px}.question{font-size:16px}.tale p,.tale .last{font-size:15px}.promise b{font-size:18px}.opt{font-size:14px}}
+@media(max-height:640px){
+  body{padding:4px 6px}
+  .book{padding:6px 11px 7px 7px}.leaf{top:6px;left:7px;right:11px}
+  .page{padding:19px 22px 20px;min-height:calc(100vh - 21px);min-height:calc(100svh - 21px)}
+  .page .rule{display:none}.title{font-size:20px;margin-bottom:8px}
+  .art{min-height:44px;margin-bottom:5px}.art.night{min-height:92px;margin-bottom:8px}
+  .cover .emblem{width:165px}.cover h1{font-size:28px;margin:14px 0 6px}.cover p{margin-bottom:12px}
+  .center{line-height:1.6;margin-bottom:7px}.promise{padding:6px 2px}.promise span{line-height:1.55}
+  .question{line-height:1.5}.whisper{line-height:1.5;margin-bottom:11px;padding:6px 11px}
+  .opt{min-height:44px;font-size:14px}.options{gap:7px}.btn{min-height:44px;margin-top:9px;padding:6px 18px}
+  .tale p{line-height:1.8;margin-bottom:9px}.ticket{padding:9px 14px;margin-bottom:8px}
+}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01s!important;animation-delay:0s!important;transition-duration:.01s!important}
 }
@@ -221,7 +230,7 @@ const QUESTIONS = [
     id: "q5",
     level: "最終問題",
     type: "date",
-    text: "僕たちが付き合い始めた日は？",
+    text: "僕たちが付き合った日は？",
     comment: "ぴ～のちゃん♡この問題で有終の美を飾ってください♪",
     min: "2026-01-01",
     max: "2026-12-31",
@@ -241,7 +250,7 @@ const book = $("book");
 
 // ── 絵 ──────────────────────────────
 const ink = 'fill="none" stroke="#38302a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"';
-const plate = (wash, line, label) => `<svg class="plate" viewBox="0 0 320 158" role="img" aria-label="${label}"><g filter="url(#wash)" opacity=".8" transform="translate(2 2)">${wash}</g><g filter="url(#ink)" ${ink}>${line}</g></svg>`;
+const plate = (wash, line, label) => `<svg viewBox="0 0 320 158" role="img" aria-label="${label}"><g filter="url(#wash)" opacity=".8" transform="translate(2 2)">${wash}</g><g filter="url(#ink)" ${ink}>${line}</g></svg>`;
 const star = (x, y, r) => `<path d="M${x} ${y-r}L${x+r*.25} ${y-r*.25}L${x+r} ${y}L${x+r*.25} ${y+r*.25}L${x} ${y+r}L${x-r*.25} ${y+r*.25}L${x-r} ${y}L${x-r*.25} ${y-r*.25}Z" fill="#c79a4b" stroke-width="1"/>`;
 const boot = `<path d="M8 4H46C45 26 50 40 72 46C88 50 92 58 91 66H32V74H10V60C15 40 11 22 8 4Z"/>`;
 const bird = (b) => `<path d="M0 26C-2 8 12-4 26 0C34 2 38 8 38 14C48 24 44 40 28 42C12 44 1 38 0 26Z"/>`;
@@ -268,7 +277,7 @@ const win = (state) => `<svg viewBox="0 0 15 21" aria-hidden="true"><path d="M1 
 const panes = () => `<div class="panes" role="img" aria-label="灯った窓 ${lights.filter((x) => x === true).length}つ">${lights.map(win).join("")}</div>`;
 
 // 雪の村。nowは、いま灯る(眠る)窓
-function village(now = -1, cls = "") {
+function village(now = -1) {
   const H = [[24,58,64,"#7d4a45"],[98,52,84,"#5d6f66"],[166,66,66,"#8a6b4c"],[248,50,88,"#6a5a72"],[314,60,62,"#5b7080"]];
   const fir = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0-46L10-28H6L15-14H9L19 0H-19L-9-14H-15L-6-28H-10Z" fill="#2f4a45"/><path d="M0-46L10-28L3-31L0-27L-4-31L-10-28ZM-15-14L-6-22L0-16L7-21L15-14L5-16L0-11L-6-16Z" fill="#dfe6ea"/></g>`;
   const houses = H.map(([x, w, h, c], i) => {
@@ -284,12 +293,12 @@ function village(now = -1, cls = "") {
       <path d="M${m-7} ${b}V${b-15}a7 7 0 0 1 14 0V${b}Z" fill="#3b2f35" stroke="#241d24"/>`;
   }).join("");
   const stars = [[40,30],[88,56],[128,24],[176,48],[232,26],[282,52],[372,62],[18,72],[210,72]].map(([x,y],i)=>`<path d="M${x} ${y-3-i%2}l1 2.500 3 1-3 1-1 2.500-1-2.500-3-1 3-1z" fill="#e8d9ae"/>`).join("");
-  return `<svg class="${cls}" viewBox="0 0 400 232" role="img" aria-label="雪の夜の小さな村"><g filter="url(#ink)"><rect width="400" height="232" fill="#26334b"/><path d="M0 128C70 92 120 118 180 104S320 84 400 122V232H0Z" fill="#3a4a63"/><path d="M0 150C90 120 160 142 230 128S350 124 400 146V232H0Z" fill="#54657c"/><path d="M344 20a19 19 0 1 0 16 30a17 17 0 0 1-16-30z" fill="#efdcab"/>${stars}${fir(12,196,1)}${fir(90,190,.8)}${fir(240,190,.95)}${fir(388,196,1.100)}${houses}<path d="M0 198Q50 188 104 199T220 197T330 199T400 194V232H0Z" fill="#eef1ef"/><path d="M0 214Q80 202 160 213T400 208V232H0Z" fill="#d5dde2"/><path d="M196 230q-6-8 4-13t2-14M214 230q-4-9 5-14" fill="none" stroke="#a9b6c2" stroke-width="2.400" stroke-dasharray="3 5" stroke-linecap="round"/></g></svg>`;
+  return `<svg preserveAspectRatio="xMidYMid ${now < 0 ? "slice" : "meet"}" viewBox="0 0 400 232" role="img" aria-label="雪の夜の小さな村"><g filter="url(#ink)"><rect width="400" height="232" fill="#26334b"/><path d="M0 128C70 92 120 118 180 104S320 84 400 122V232H0Z" fill="#3a4a63"/><path d="M0 150C90 120 160 142 230 128S350 124 400 146V232H0Z" fill="#54657c"/><path d="M344 20a19 19 0 1 0 16 30a17 17 0 0 1-16-30z" fill="#efdcab"/>${stars}${fir(12,196,1)}${fir(90,190,.8)}${fir(240,190,.95)}${fir(388,196,1.100)}${houses}<path d="M0 198Q50 188 104 199T220 197T330 199T400 194V232H0Z" fill="#eef1ef"/><path d="M0 214Q80 202 160 213T400 208V232H0Z" fill="#d5dde2"/><path d="M196 230q-6-8 4-13t2-14M214 230q-4-9 5-14" fill="none" stroke="#a9b6c2" stroke-width="2.400" stroke-dasharray="3 5" stroke-linecap="round"/></g></svg>`;
 }
 
 function shop() {
   const donut = (x, y, c, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><circle r="11" fill="#c58d4e" stroke="#4a3527"/><circle r="8.800" fill="${c}"/><circle r="3.600" fill="#f7dfa4" stroke="#4a3527"/><path d="M-6-4l2-1M2-7l2 1M6 1l0 2M-3 6l-2-1M3 6l2-1" stroke="#fff4d8" stroke-width="1.400" stroke-linecap="round"/></g>`;
-  return `<svg viewBox="0 0 400 252" role="img" aria-label="扉がひらいた、村のお菓子屋さん"><g filter="url(#ink)"><rect width="400" height="252" fill="#26334b"/><path d="M0 150C90 112 300 112 400 150V252H0Z" fill="#54657c"/>
+  return `<svg preserveAspectRatio="xMidYMid slice" viewBox="0 0 400 252" role="img" aria-label="扉がひらいた、村のお菓子屋さん"><g filter="url(#ink)"><rect width="400" height="252" fill="#26334b"/><path d="M0 150C90 112 300 112 400 150V252H0Z" fill="#54657c"/>
   <path d="M72 218V74H328V218Z" fill="#8a4a43"/><path d="M290 74H328V218H290Z" fill="url(#hatchN)"/><path d="M54 80Q120 54 200 14Q280 54 346 80Q338 92 326 82Q250 60 200 38Q150 60 74 82Q62 92 54 80Z" fill="#eef1ef"/><path d="M80 82Q150 62 200 40Q250 62 320 82Z" fill="#6b3a38"/>
   <path d="M148 62H252V86H148Z" fill="#f3e4c0" stroke="#38302a"/><text x="200" y="80" text-anchor="middle" font-size="16" font-weight="700" fill="#38302a" style="font-family:var(--disp)" letter-spacing="2">おかしや</text>
   ${[84,258].map((x)=>`<circle cx="${x+29}" cy="150" r="62" fill="url(#glow)"/><path d="M${x} 122H${x+58}V178H${x}Z" fill="#f7d58a" stroke="#38302a" stroke-width="2"/><path d="M${x} 152H${x+58}" stroke="#7a5432" stroke-width="3"/>${donut(x+16,139,"#a4574f")}${donut(x+42,139,"#e9c9b0")}${donut(x+16,166,"#e6b65e")}${donut(x+42,166,"#6d4632")}<path d="M${x-5} 122l6-18h56l6 18q-6 9-11 0q-6 9-12 0q-5 9-11 0q-6 9-12 0q-5 9-11 0q-6 9-11 0z" fill="#f3e4c0" stroke="#38302a"/><path d="M${x+7} 122l3-18h10l-1 18zM${x+30} 122l0-18h10l1 18zM${x+52} 122l-3-18h8l6 18z" fill="#b5534a"/><path d="M${x-4} 182q32-9 66 0z" fill="#eef1ef"/>`).join("")}
@@ -347,14 +356,14 @@ function judge(q) {
 function render() {
   const page = $("page");
   page.className = step === -3 ? "page cover" : "page";
-  let html = "", folio = "";
+  let html = "";
   if (step === -3) html = coverPage();
   else if (step === -2) html = prologue();
   else if (step === -1) html = rules();
-  else if (step < END) { html = quiz(QUESTIONS[step]); folio = KAN[step]; }
+  else if (step < END) html = quiz(QUESTIONS[step]);
   else if (step === END) html = result();
   else html = ending();
-  page.innerHTML = corners + html + (folio ? `<div class="folio" aria-hidden="true">― ${folio} ―</div>` : "");
+  page.innerHTML = corners + html;
   const go = $("go");
   if (go) go.onclick = () => (step >= 0 && step < END ? judge(QUESTIONS[step]) : turnTo(step + 1));
   if (step >= 0 && step < END) bindQuiz(QUESTIONS[step]);
@@ -364,28 +373,25 @@ function coverPage() {
   return `<svg class="emblem" viewBox="0 0 220 220" aria-hidden="true"><g fill="none" stroke="#efdcb4" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" filter="url(#ink)"><circle cx="110" cy="110" r="72"/><circle cx="110" cy="110" r="67" stroke-width=".8"/>
   ${Array.from({length:22},(_,i)=>`<g transform="rotate(${i*360/22} 110 110) translate(110 28)"><path d="M0 8C-10 4-11-6-4-13C3-8 5 0 0 8ZM0 8C8 7 14 2 15-5" ${i%2?'fill="#efdcb4" fill-opacity=".22"':""}/>${i%3===0?'<circle cx="15" cy="-7" r="2.600" fill="#efdcb4"/>':""}</g>`).join("")}
   <path d="M84 156V114L110 88L136 114V156M76 120L110 84L144 120M126 101V88H134V109M103 156V142a7 7 0 0 1 14 0V156"/><path d="M102 128V116a8 8 0 0 1 16 0V128Z" fill="#f5cd76" stroke-width="1.400"/><path d="M110 108V128M102 119H118" stroke="#8c3b36" stroke-width="1.300"/><path d="M50 156Q80 150 110 156T170 156"/><path d="M62 154l9-26 9 26M66 142l5-7 5 7M142 154l8-22 8 22"/><path d="M130 60a11 11 0 1 0 10 17a10 10 0 0 1-10-17z" fill="#efdcb4"/><path d="M78 74v8M74 78h8M94 60v6M91 63h6M156 96v6M153 99h6M62 104v6M59 107h6"/></g></svg>
-  <h1>2つ目の<br>贈り物</h1><p></p><button type="button" class="btn" id="go">本をひらく</button>`;
+  <h1>雪の夜の<br>五つの窓</h1><p>ある冬の、ちいさな物語</p><button type="button" class="btn" id="go">本をひらく</button>`;
 }
 
 function prologue() {
   const lines = [
     `むかしむかし、というほど昔ではない、ある雪の夜のこと。`,
     `ならんで歩くふたりの歩幅が、ほんの少しだけ、ずれてしまいました。`,
-    `ふたりは立ちどまり、見つめなおし、それでもおなじ方角へ歩きだすために、贈りものが手わたされました。`,
-    `旅はまだ、道のとちゅう。先へ進むまえに、すこしだけ手をあたためる時間がいるようです。`,
-    `記憶の窓に灯りがともれば、冷えた指先をとかす、甘い休息の扉がひらくといいます。`
+    `それでもおなじ方角へ歩きだすために、ふたりは少しだけ、手をあたためることにしました。`
   ];
   return heading("はじまり", "雪の道の、ひとやすみ") + `<div class="tale">` +
     lines.map((l, i) => `<p style="--i:${i}">${i ? l : cap("む") + l.slice(1)}</p>`).join("") +
-    `<p class="last" style="--i:5">つぎの角をまがるまえに、<br>思い出をたどってみましょうか。</p></div>
+    `<p class="last" style="--i:3">つぎの角をまがるまえに、<br>思い出をたどってみましょうか。</p></div>
     <button type="button" class="btn" id="go">ページをめくる</button>`;
 }
 
 function rules() {
-  return heading("村のいいつたえ", "五つの窓のきまり") + village(-1, "plate night") +
-    `<p class="center" style="text-align:left">雪にうもれた小さな村に、灯りの消えた窓が五つ。かっちゃんにまつわる<b style="font-size:inherit">五つの問い</b>に答えると、ひとつずつ灯りがともります。</p>
-    <div class="promise"><b>五問中、三問正解すれば</b><span>お菓子屋さんの扉がひらき、<br>ミスタードーナツ 500円分の<br>贈りものがあらわれます。</span></div>
-    <ul class="hints"><li>えらぶ問いと、日付をこたえる問いがあります。</li><li>迷ったときは、かっちゃんのひとことを頼りにどうぞ。</li></ul>
+  return heading("村のいいつたえ", "五つの窓のきまり") + `<div class="art night">${village()}</div>
+    <p class="center push">かっちゃんにまつわる五つの問い。<br>答えるたび、窓に灯りがともります。</p>
+    <div class="promise"><b>五つのうち、三つともれば</b><span>お菓子屋さんの扉がひらき、<br>ミスタードーナツ 500円分の贈りものが。</span></div>
     <button type="button" class="btn" id="go">最初の窓へ</button>`;
 }
 
@@ -394,7 +400,7 @@ function quiz(q) {
     ? `<div class="date"><label for="dateInput">2026年の日付を選択</label><input id="dateInput" type="date" min="${q.min}" max="${q.max}" /></div>`
     : `<div class="options">${q.options.map((o) => `<button type="button" class="opt" aria-pressed="false" data-opt="${o}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2l2.300 5.300 5.700.5-4.300 3.800 1.300 5.700L10 14.300 5 17.300l1.300-5.700L2 7.800l5.700-.5z" fill="none" stroke="currentColor" stroke-width="1.200" stroke-linejoin="round"/><path class="fill" d="M10 2l2.300 5.300 5.700.5-4.300 3.800 1.300 5.700L10 14.300 5 17.300l1.300-5.700L2 7.800l5.700-.5z" fill="currentColor"/></svg>${o}</button>`).join("")}</div>`;
   return `<div class="qhead"><p class="chapter">第${KAN[step]}章<small>${q.level}</small></p>${panes()}</div>
-    ${PLATES[step]}
+    <div class="art">${PLATES[step]}</div>
     <h2 class="question" aria-label="${q.text}"><span aria-hidden="true">${cap(q.text[0])}${q.text.slice(1)}</span></h2>
     ${q.multiNotice ? `<p class="notice">${q.multiNotice}</p>` : ""}
     <div class="whisper"><b>かっちゃん</b>${q.comment}</div>
@@ -426,23 +432,22 @@ const score = () => lights.filter((x) => x === true).length;
 function result() {
   const n = score(), passed = n >= PASS;
   const say = n === END ? "五つの窓すべてに、灯りがともりました" : n ? `${KAN[n - 1]}つの窓に、灯りがともりました` : "窓はみな、雪の中で眠っています";
-  return heading("村のあかり", "雪の夜がふけて") + village(-1, "plate night") +
-    `<p class="score">${say}</p>` +
+  return heading("村のあかり", "雪の夜がふけて") + `<div class="art night">${village()}</div>
+    <p class="score push">${say}</p>` +
     (passed
-      ? `<p class="center">その灯りに気づいて、どこかで<br>そっと、扉のひらく音がしました。<br><b>甘い休息が、待っています。</b></p>`
+      ? `<p class="center">その灯りに気づいて、どこかで<br>そっと、扉のひらく音がしました。</p><p class="center"><b>甘い休息が、待っています。</b></p>`
       : `<p class="center">今回は、扉をひらくには届きませんでした。<br>それでも、ここまで一緒に歩いてきた時間は<br>ほんものです。</p>`) +
-    `<ul class="review" aria-label="${END}問中${n}問正解">${QUESTIONS.map((q, i) => `<li class="${lights[i] ? "ok" : "ng"}">${win(lights[i])}<span><b>${lights[i] ? "せいかい" : "ざんねん"}</b>　${q.text}</span></li>`).join("")}</ul>
-    <button type="button" class="btn" id="go">${passed ? "扉のほうへ" : "ページをめくる"}</button>`;
+    `<button type="button" class="btn push" id="go">${passed ? "扉のほうへ" : "ページをめくる"}</button>`;
 }
 
 function ending() {
   const passed = score() >= PASS;
   return heading("むすび", passed ? "お菓子屋さんの扉" : "旅は、つづく") +
-    (passed ? `<div class="plate night">${shop()}</div>
-      <a class="ticket" href="${GIFT_URL}" target="_blank" rel="noopener noreferrer"><small>甘い休息の引換券</small><strong>ミスタードーナツ<br>500円分</strong><span>受け取る</span></a>` : village(-1, "plate night")) +
-    `<p class="center" style="text-align:left">すぐに答えられても、少し迷ったとしても、ここまで一緒に歩いてきたこと自体が、この旅の答え。まずは温かい飲みものと甘いひとときで、冷えた息をととのえてください。</p>
-    <div class="next"><p class="center" style="text-align:left">ひと息ついたら、<b style="font-size:inherit">次の贈りもの</b>をみてみましょう。そこには、言葉にしきれなかった想いをつづった、三つめの贈りものへの案内が待っています。</p>
-    <p class="center" style="margin:0"><b>休息のあとに、本当の続きへ。</b></p></div>`;
+    `<div class="art night">${passed ? shop() : village()}</div>` +
+    (passed ? `<a class="ticket" href="${GIFT_URL}" target="_blank" rel="noopener noreferrer"><div><small>甘い休息の引換券</small><strong>ミスタードーナツ<br>500円分</strong></div><span>受け取る</span></a>` : "") +
+    `<p class="center push">ここまで一緒に歩いてきたこと自体が、<br>この旅の答え。</p>
+    <p class="center">ひと息ついたら、次の贈りものへ。<br>そこに、三つめへの案内が待っています。</p>
+    <p class="center" style="margin-bottom:0"><b>休息のあとに、本当の続きへ。</b></p>`;
 }
 
 // ── 雪 ──────────────────────────────
