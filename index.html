@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HOTEL K — A Small Break</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Shippori+Mincho:wght@400;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg-dark: #10231d;
+      --panel-cream: #f4efe4;
+      --panel-paper: #fbf8f1;
+      --ink: #1e2723;
+      --muted: #5d6862;
+      --gold: #c6a45c;
+      --gold-bright: #e3c888;
+      --burgundy: #6e242c;
+      --forest: #17352c;
+      --ok: #245c44;
+      --ng: #7d252b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(198, 164, 92, 0.16), transparent 55%),
+        linear-gradient(180deg, #0c1a16 0%, var(--bg-dark) 100%);
+      color: var(--ink);
+      font-family: "Shippori Mincho", Georgia, serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 18px 14px;
+    }
+
+    .signboard {
+      width: 100%;
+      max-width: 440px;
+      background: var(--panel-cream);
+      border: 2px solid var(--gold);
+      border-radius: 10px;
+      padding: 8px;
+      box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.55),
+        inset 0 0 0 1px rgba(198, 164, 92, 0.45);
+    }
+
+    .inner-frame {
+      background: var(--panel-paper);
+      border: 1.5px solid var(--forest);
+      border-radius: 6px;
+      padding: 22px 18px 24px;
+      position: relative;
+    }
+
+    .header {
+      text-align: center;
+      border-bottom: 1px solid rgba(23, 53, 44, 0.22);
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+    }
+
+    .crest {
+      font-family: "Cinzel", serif;
+      font-size: 11px;
+      letter-spacing: 0.28em;
+      color: var(--burgundy);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .hotel-title {
+      font-family: "Cinzel", serif;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--forest);
+      margin: 0;
+    }
+
+    .subtitle {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 6px 0 0;
+      letter-spacing: 0.08em;
+    }
+
+    .progress-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--forest);
+      color: var(--gold-bright);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(198, 164, 92, 0.6);
+    }
+
+    /* クラシカルな吹き出し演出 */
+    .speech-bubble {
+      position: relative;
+      background: #f5efe1;
+      border: 1px solid var(--gold);
+      border-radius: 8px;
+      padding: 11px 14px;
+      margin: 10px 0 18px;
+      font-size: 13px;
+      line-height: 1.65;
+      color: var(--ink);
+      box-shadow: 0 3px 10px rgba(23, 53, 44, 0.06);
+    }
+
+    .speech-bubble::before {
+      content: "";
+      position: absolute;
+      bottom: -8px;
+      left: 24px;
+      border-width: 8px 7px 0;
+      border-style: solid;
+      border-color: var(--gold) transparent transparent;
+    }
+
+    .speech-bubble::after {
+      content: "";
+      position: absolute;
+      bottom: -6px;
+      left: 25px;
+      border-width: 7px 6px 0;
+      border-style: solid;
+      border-color: #f5efe1 transparent transparent;
+    }
+
+    .speaker {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--burgundy);
+      letter-spacing: 0.08em;
+      margin-bottom: 2px;
+    }
+
+    .question {
+      font-size: 17px;
+      line-height: 1.65;
+      font-weight: 600;
+      margin: 6px 0 14px;
+      color: var(--ink);
+    }
+
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin: -8px 0 14px;
+    }
+
+    .options {
+      display: grid;
+      gap: 10px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      background: #fff;
+      border: 1px solid rgba(23, 53, 44, 0.28);
+      border-left: 4px solid var(--gold);
+      border-radius: 6px;
+      padding: 13px 14px;
+      font-family: inherit;
+      font-size: 15px;
+      color: var(--ink);
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .option-btn:hover {
+      background: #f6f0e2;
+      border-color: var(--forest);
+    }
+
+    .option-btn.selected {
+      background: var(--forest);
+      color: var(--panel-paper);
+      border-color: var(--forest);
+      border-left-color: var(--gold-bright);
+    }
+
+    .date-box {
+      background: #fff;
+      border: 1px solid rgba(23, 53, 44, 0.28);
+      border-radius: 6px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .date-box label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .date-box input[type="date"] {
+      width: 100%;
+      padding: 11px 12px;
+      font-family: inherit;
+      font-size: 16px;
+      border: 1px solid rgba(23, 53, 44, 0.35);
+      border-radius: 4px;
+      background: var(--panel-paper);
+      color: var(--ink);
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .btn-primary {
+      flex: 1;
+      background: linear-gradient(180deg, #21493d 0%, var(--forest) 100%);
+      color: var(--gold-bright);
+      border: 1px solid var(--gold);
+      border-radius: 6px;
+      padding: 13px 16px;
+      font-family: inherit;
+      font-size: 15px;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--forest);
+      border: 1px solid rgba(23, 53, 44, 0.35);
+      border-radius: 6px;
+      padding: 13px 14px;
+      font-family: inherit;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .result-card {
+      text-align: center;
+      padding: 8px 0 4px;
+    }
+
+    .score-num {
+      font-family: "Cinzel", serif;
+      font-size: 42px;
+      font-weight: 700;
+      color: var(--forest);
+      line-height: 1.1;
+    }
+
+    .reward-box {
+      margin: 16px 0;
+      padding: 16px;
+      border-radius: 6px;
+      border: 1px solid var(--gold);
+      background: #f5efe1;
+    }
+
+    .reward-box.fail {
+      border-color: rgba(125, 37, 43, 0.4);
+      background: #faf1f1;
+    }
+
+    .gift-link {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 11px 18px;
+      background: var(--burgundy);
+      color: #fff;
+      text-decoration: none;
+      border-radius: 6px;
+      font-size: 14px;
+      letter-spacing: 0.06em;
+    }
+
+    .review-list {
+      text-align: left;
+      margin-top: 14px;
+      border-top: 1px solid rgba(23, 53, 44, 0.18);
+      padding-top: 12px;
+      font-size: 13px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .review-item.ok { color: var(--ok); }
+    .review-item.ng { color: var(--ng); }
+
+    .footer-note {
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 16px;
+    }
+  </style>
+</head>
+<body>
+  <main class="signboard">
+    <section class="inner-frame">
+      <header class="header">
+        <div class="crest">Winter Journey · Reception</div>
+        <h1 class="hotel-title">HOTEL K</h1>
+        <p class="subtitle">鍵を開けて、小さな休息を受け取る</p>
+      </header>
+
+      <div id="app"></div>
+
+      <div class="footer-note">3 / 5 問以上の正解で「ミスタードーナツ 500円分」を解放</div>
+    </section>
+  </main>
+
+  <script>
+    // ここを実際のミスドギフトURLに差し替えてください
+    const GIFT_URL = "https://example.com/mister-donut-500";
+
+    const QUESTIONS = [
+      {
+        id: "q1",
+        level: "初級",
+        type: "single",
+        text: "かっちゃんの一番好きなディズニー映画は？",
+        comment: "これはまあ簡単でしょ。ディズニーらしくなさをまとったあの作品のこと。",
+        options: [
+          "ナイトメア・ビフォア・クリスマス",
+          "ノートルダムの鐘",
+          "プリンセスと魔法のキス",
+          "レミーのおいしいレストラン"
+        ],
+        answer: ["ノートルダムの鐘"]
+      },
+      {
+        id: "q2",
+        level: "中級",
+        type: "single",
+        text: "映画『レミーのおいしいレストラン』の編曲家「マイケル・ジアッキーノ」が参考にした音楽ジャンルは？",
+        comment: "レミー会、かっちゃんプレゼンも参加してくれたもんね。ちゃんと聞いてくれてたらうれしいな♪",
+        options: [
+          "スウィングジャズ",
+          "ジプシージャズ",
+          "ビッグバンドジャズ",
+          "モードジャズ"
+        ],
+        answer: ["ジプシージャズ"]
+      },
+      {
+        id: "q3",
+        level: "中級",
+        type: "multiple",
+        text: "かっちゃんが学生時代やっていたダンスジャンルは？",
+        hint: "当てはまるものをすべて選んでください（複数選択可）",
+        comment: "ストリートダンスは時間とお金に余裕ができるまでは封印します。でもシドニーでピノと社交ダンスしたいな。",
+        options: ["ハウス", "ブレイキン", "ワック", "ヒップホップ"],
+        answer: ["ハウス", "ワック"]
+      },
+      {
+        id: "q4",
+        level: "上級",
+        type: "single",
+        text: "この中で、かっちゃんが行ったことのない国は？",
+        comment: "行ったことある国の話はするけど、行ったことない国の話はしないから、難しいかも！？？",
+        options: ["カザフスタン", "ウズベキスタン", "フランス", "スイス"],
+        answer: ["スイス"]
+      },
+      {
+        id: "q5",
+        level: "最終問題",
+        type: "date",
+        text: "僕たちが付き合った日は？",
+        hint: "2026年のカレンダーから選択してください",
+        comment: "ぴ～のちゃん♡この問題で有終の美を飾ってください♪",
+        min: "2026-01-01",
+        max: "2026-12-31",
+        answer: "2026-11-06"
+      }
+    ];
+
+    let step = -1; // -1: スタート, 0..4: 問題, 5: 結果
+    const responses = {};
+
+    const app = document.getElementById("app");
+
+    function render() {
+      if (step === -1) {
+        app.innerHTML = `
+          <div class="result-card">
+            <p class="question" style="margin-top:0;">ようこそ、冬の旅人へ。</p>
+            <p style="font-size:14px;line-height:1.75;color:var(--muted);">
+              5つの問いに答えて、扉の鍵を開けてください。<br />
+              <strong>3問以上正解</strong>で、道中の「小さな休息」をお渡しします。
+            </p>
+            <div class="actions">
+              <button class="btn-primary" id="startBtn">チェックイン（開始）</button>
+            </div>
+          </div>
+        `;
+        document.getElementById("startBtn").onclick = () => {
+          step = 0;
+          render();
+        };
+        return;
+      }
+
+      if (step >= QUESTIONS.length) {
+        renderResult();
+        return;
+      }
+
+      const q = QUESTIONS[step];
+      const current = responses[q.id];
+
+      let bodyHtml = "";
+      if (q.type === "date") {
+        const val = typeof current === "string" ? current : "";
+        bodyHtml = `
+          <div class="date-box">
+            <label for="dateInput">2026年の日付を選択</label>
+            <input id="dateInput" type="date" min="${q.min}" max="${q.max}" value="${val}" />
+          </div>
+        `;
+      } else {
+        const selectedArr = Array.isArray(current) ? current : [];
+        bodyHtml = `<div class="options">` +
+          q.options.map((opt) => {
+            const active = selectedArr.includes(opt) ? "selected" : "";
+            return `<button type="button" class="option-btn ${active}" data-opt="${opt}">${opt}</button>`;
+          }).join("") +
+          `</div>`;
+      }
+
+      const canNext =
+        q.type === "date"
+          ? Boolean(current)
+          : Array.isArray(current) && current.length > 0;
+
+      app.innerHTML = `
+        <div class="progress-row">
+          <span class="badge">${q.level}</span>
+          <span>第 ${step + 1} / ${QUESTIONS.length} 問</span>
+        </div>
+        <h2 class="question">${q.text}</h2>
+        ${q.hint ? `<p class="hint">${q.hint}</p>` : ""}
+        <div class="speech-bubble">
+          <div class="speaker">かっちゃん</div>
+          <div>${q.comment}</div>
+        </div>
+        ${bodyHtml}
+        <div class="actions">
+          ${step > 0 ? `<button type="button" class="btn-secondary" id="prevBtn">戻る</button>` : ""}
+          <button type="button" class="btn-primary" id="nextBtn" ${canNext ? "" : "disabled"}>
+            ${step === QUESTIONS.length - 1 ? "鍵を開ける" : "次へ"}
+          </button>
+        </div>
+      `;
+
+      if (q.type === "date") {
+        const input = document.getElementById("dateInput");
+        input.addEventListener("change", (e) => {
+          responses[q.id] = e.target.value;
+          document.getElementById("nextBtn").disabled = !e.target.value;
+        });
+      } else {
+        app.querySelectorAll(".option-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const opt = btn.dataset.opt;
+            if (q.type === "single") {
+              responses[q.id] = [opt];
+            } else {
+              const prev = Array.isArray(responses[q.id]) ? [...responses[q.id]] : [];
+              responses[q.id] = prev.includes(opt)
+                ? prev.filter((x) => x !== opt)
+                : [...prev, opt];
+            }
+            render();
+          });
+        });
+      }
+
+      const prevBtn = document.getElementById("prevBtn");
+      if (prevBtn) {
+        prevBtn.onclick = () => {
+          step -= 1;
+          render();
+        };
+      }
+
+      document.getElementById("nextBtn").onclick = () => {
+        step += 1;
+        render();
+      };
+    }
+
+    function isCorrect(q) {
+      const val = responses[q.id];
+      if (q.type === "date") {
+        return val === q.answer;
+      }
+      if (!Array.isArray(val)) return false;
+      const a = [...val].sort().join("|");
+      const b = [...q.answer].sort().join("|");
+      return a === b;
+    }
+
+    function renderResult() {
+      const results = QUESTIONS.map((q) => ({ q, ok: isCorrect(q) }));
+      const score = results.filter((r) => r.ok).length;
+      const passed = score >= 3;
+
+      app.innerHTML = `
+        <div class="result-card">
+          <div class="crest">Result</div>
+          <div class="score-num">${score} <span style="font-size:18px;">/ ${QUESTIONS.length} 問正解</span></div>
+
+          <div class="reward-box ${passed ? "" : "fail"}">
+            ${
+              passed
+                ? `
+                  <div style="font-weight:700;color:var(--forest);font-size:16px;">扉が開きました — 小さな休息</div>
+                  <p style="font-size:13px;line-height:1.7;margin:8px 0 0;">
+                    ミスタードーナツ 500円分ギフトを解放しました。<br />
+                    旅の途中で、あたたかいひとときをどうぞ。
+                  </p>
+                  <a class="gift-link" href="${GIFT_URL}" target="_blank" rel="noopener noreferrer">
+                    ギフトを受け取る（500円分）
+                  </a>
+                `
+                : `
+                  <div style="font-weight:700;color:var(--ng);font-size:16px;">鍵はまだ閉ざされています</div>
+                  <p style="font-size:13px;line-height:1.7;margin:8px 0 0;">
+                    今回はギフトの解放には届きませんでした（3問以上で解放）。<br />
+                    もう一度、記憶をたどってみますか？
+                  </p>
+                `
+            }
+          </div>
+
+          <div class="review-list">
+            ${results
+              .map(
+                (r) => `
+                  <div class="review-item ${r.ok ? "ok" : "ng"}">
+                    ${r.ok ? "✔" : "✖"} <strong>${r.q.level}：</strong>${r.q.text}
+                  </div>
+                `
+              )
+              .join("")}
+          </div>
+
+          <div class="actions">
+            <button type="button" class="btn-secondary" id="retryBtn" style="width:100%;">もう一度挑戦する</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("retryBtn").onclick = () => {
+        Object.keys(responses).forEach((k) => delete responses[k]);
+        step = 0;
+        render();
+      };
+    }
+
+    render();
+  </script>
+</body>
+</html>
