@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HOTEL K — A Small Break</title>
+  <title>A Small Break — Winter Journey</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -12,13 +12,14 @@
   />
   <style>
     :root {
-      --bg-dark: #0d1e19;
+      --bg-deep: #0b1b17;
+      --bg-mid: #142c24;
       --panel-cream: #f4efe4;
       --panel-paper: #fbf8f1;
       --ink: #1e2723;
       --muted: #5d6862;
       --gold: #c6a45c;
-      --gold-bright: #ebd397;
+      --gold-bright: #f0d79c;
       --burgundy: #6e242c;
       --forest: #17352c;
       --ok: #245c44;
@@ -33,8 +34,9 @@
       margin: 0;
       min-height: 100dvh;
       background:
-        radial-gradient(circle at 50% 0%, rgba(235, 211, 151, 0.2), transparent 55%),
-        linear-gradient(180deg, #091411 0%, var(--bg-dark) 100%);
+        radial-gradient(ellipse at 50% -8%, rgba(240, 215, 156, 0.24), transparent 58%),
+        radial-gradient(circle at 80% 85%, rgba(110, 36, 44, 0.16), transparent 50%),
+        linear-gradient(180deg, #081310 0%, var(--bg-deep) 52%, var(--bg-mid) 100%);
       color: var(--ink);
       font-family: "Shippori Mincho", Georgia, serif;
       display: flex;
@@ -45,7 +47,7 @@
       position: relative;
     }
 
-    /* 上部から降り注ぐ光のレイヤー */
+    /* 映画のワンシーンのような光の筋 */
     .light-rays {
       position: fixed;
       inset: 0;
@@ -53,36 +55,36 @@
       z-index: 0;
       background:
         conic-gradient(
-          from 165deg at 50% -10%,
+          from 162deg at 50% -12%,
           transparent 0deg,
-          rgba(235, 211, 151, 0.08) 12deg,
-          transparent 24deg,
-          rgba(255, 248, 226, 0.11) 34deg,
-          transparent 48deg,
-          rgba(235, 211, 151, 0.06) 62deg,
-          transparent 80deg
+          rgba(240, 215, 156, 0.09) 14deg,
+          transparent 26deg,
+          rgba(255, 250, 232, 0.13) 36deg,
+          transparent 52deg,
+          rgba(240, 215, 156, 0.07) 68deg,
+          transparent 88deg
         );
-      filter: blur(10px);
-      animation: rayShift 9s ease-in-out infinite alternate;
+      filter: blur(12px);
+      animation: rayDrift 11s ease-in-out infinite alternate;
     }
 
     .light-rays.celebrate {
-      animation: rayBurst 2.4s ease-out forwards;
+      animation: rayGlow 2.6s ease-out forwards;
     }
 
-    @keyframes rayShift {
+    @keyframes rayDrift {
       0% { opacity: 0.55; transform: translateX(-3%) scale(1); }
-      100% { opacity: 1; transform: translateX(3%) scale(1.04); }
+      100% { opacity: 1; transform: translateX(3.5%) scale(1.05); }
     }
 
-    @keyframes rayBurst {
-      0% { opacity: 0.6; filter: blur(10px); }
+    @keyframes rayGlow {
+      0% { opacity: 0.65; filter: blur(12px); }
       45% { opacity: 1; filter: blur(4px); }
-      100% { opacity: 0.8; filter: blur(8px); }
+      100% { opacity: 0.88; filter: blur(8px); }
     }
 
-    /* 雪のキャンバス */
-    #snowCanvas {
+    /* 雪＆星屑キャンバス */
+    #fxCanvas {
       position: fixed;
       inset: 0;
       width: 100%;
@@ -91,25 +93,42 @@
       z-index: 1;
     }
 
+    /* シネマティックな画面切り替えベール */
+    .cinema-veil {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle, rgba(240, 215, 156, 0.16) 0%, rgba(7, 15, 12, 0.92) 78%);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 40;
+      transition: opacity 0.42s ease;
+    }
+
+    .cinema-veil.active {
+      opacity: 1;
+    }
+
     .signboard {
       width: 100%;
       max-width: 440px;
       background: var(--panel-cream);
       border: 2px solid var(--gold);
-      border-radius: 10px;
+      border-radius: 12px;
       padding: 8px;
       box-shadow:
-        0 24px 60px rgba(0, 0, 0, 0.65),
-        0 0 36px rgba(198, 164, 92, 0.16),
-        inset 0 0 0 1px rgba(198, 164, 92, 0.5);
+        0 26px 65px rgba(0, 0, 0, 0.68),
+        0 0 42px rgba(240, 215, 156, 0.18),
+        inset 0 0 0 1px rgba(198, 164, 92, 0.55);
       position: relative;
       z-index: 2;
     }
 
     .inner-frame {
-      background: var(--panel-paper);
+      background:
+        radial-gradient(circle at 50% 0%, rgba(240, 215, 156, 0.14), transparent 45%),
+        var(--panel-paper);
       border: 1.5px solid var(--forest);
-      border-radius: 6px;
+      border-radius: 8px;
       padding: 22px 18px 24px;
       position: relative;
       overflow: hidden;
@@ -118,11 +137,11 @@
     .header {
       text-align: center;
       border-bottom: 1px solid rgba(23, 53, 44, 0.22);
-      padding-bottom: 14px;
+      padding-bottom: 13px;
       margin-bottom: 18px;
     }
 
-    .crest {
+    .chapter {
       font-family: "Cinzel", serif;
       font-size: 11px;
       letter-spacing: 0.28em;
@@ -131,9 +150,9 @@
       margin-bottom: 4px;
     }
 
-    .hotel-title {
+    .title {
       font-family: "Cinzel", serif;
-      font-size: 24px;
+      font-size: 22px;
       font-weight: 700;
       letter-spacing: 0.14em;
       color: var(--forest);
@@ -147,32 +166,92 @@
       letter-spacing: 0.08em;
     }
 
-    /* オープニング物語演出 */
-    .prologue {
-      text-align: center;
-      padding: 12px 4px 6px;
+    /* 童話の1ページごとのフェード＆ズーム演出 */
+    .scene-enter {
+      animation: sceneFadeIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
-    .prologue-line {
+    @keyframes sceneFadeIn {
+      0% {
+        opacity: 0;
+        transform: translateY(12px) scale(0.985);
+        filter: blur(3px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+      }
+    }
+
+    .story-box {
+      text-align: center;
+      padding: 6px 2px 4px;
+    }
+
+    .story-line {
       opacity: 0;
       transform: translateY(10px);
-      font-size: 14px;
-      line-height: 1.9;
+      font-size: 14.5px;
+      line-height: 1.95;
       color: var(--ink);
       margin: 0 0 12px;
-      transition: opacity 0.9s ease, transform 0.9s ease;
+      transition: opacity 0.95s ease, transform 0.95s ease;
     }
 
-    .prologue-line.show {
+    .story-line.show {
       opacity: 1;
       transform: translateY(0);
     }
 
-    .prologue-line.em {
+    .story-line.accent {
       color: var(--burgundy);
       font-weight: 700;
-      font-size: 15px;
       margin-top: 6px;
+    }
+
+    /* 2ページ目：ギフト付与条件の強調カード */
+    .condition-banner {
+      margin: 16px 0;
+      padding: 18px 14px;
+      border-radius: 8px;
+      border: 1.5px solid var(--gold);
+      background:
+        radial-gradient(circle at 50% 0%, rgba(240, 215, 156, 0.32), transparent 70%),
+        #f5efe1;
+      text-align: center;
+      box-shadow: 0 6px 20px rgba(198, 164, 92, 0.18);
+    }
+
+    .condition-label {
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      color: var(--burgundy);
+      font-weight: 700;
+    }
+
+    .condition-big {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--forest);
+      line-height: 1.3;
+      margin: 6px 0 4px;
+      text-shadow: 0 0 16px rgba(240, 215, 156, 0.65);
+    }
+
+    .condition-sub {
+      font-size: 13px;
+      color: var(--ink);
+      line-height: 1.65;
+    }
+
+    .rule-list {
+      text-align: left;
+      margin: 12px 0 4px;
+      padding: 0 0 0 18px;
+      font-size: 13px;
+      line-height: 1.85;
+      color: var(--muted);
     }
 
     .progress-row {
@@ -192,7 +271,7 @@
       letter-spacing: 0.12em;
       padding: 3px 10px;
       border-radius: 999px;
-      border: 1px solid rgba(198, 164, 92, 0.6);
+      border: 1px solid rgba(198, 164, 92, 0.65);
     }
 
     .speech-bubble {
@@ -320,6 +399,7 @@
       font-size: 15px;
       letter-spacing: 0.08em;
       cursor: pointer;
+      box-shadow: 0 4px 16px rgba(23, 53, 44, 0.25);
     }
 
     .btn-primary:disabled {
@@ -349,7 +429,7 @@
     }
 
     .verdict-overlay.ok {
-      background: radial-gradient(circle, rgba(235, 211, 151, 0.35) 0%, rgba(13, 40, 31, 0.92) 70%);
+      background: radial-gradient(circle, rgba(240, 215, 156, 0.36) 0%, rgba(13, 40, 31, 0.93) 72%);
     }
 
     .verdict-overlay.ng {
@@ -358,7 +438,7 @@
 
     .verdict-mark {
       font-family: "Cinzel", serif;
-      font-size: 86px;
+      font-size: 88px;
       line-height: 1;
       transform: scale(0.4);
       transition: transform 0.38s cubic-bezier(0.2, 1.35, 0.35, 1);
@@ -370,12 +450,12 @@
 
     .verdict-overlay.ok .verdict-mark {
       color: var(--gold-bright);
-      text-shadow: 0 0 28px rgba(235, 211, 151, 0.85);
+      text-shadow: 0 0 30px rgba(240, 215, 156, 0.9);
     }
 
     .verdict-overlay.ng .verdict-mark {
       color: #f3a6ad;
-      text-shadow: 0 0 22px rgba(168, 49, 60, 0.7);
+      text-shadow: 0 0 22px rgba(168, 49, 60, 0.72);
     }
 
     .verdict-text {
@@ -389,12 +469,12 @@
     .verdict-sub {
       margin-top: 8px;
       font-size: 13px;
-      color: rgba(251, 248, 241, 0.82);
+      color: rgba(251, 248, 241, 0.84);
     }
 
     .result-card {
       text-align: center;
-      padding: 8px 0 4px;
+      padding: 6px 0 4px;
     }
 
     .score-num {
@@ -408,7 +488,7 @@
     .reward-box {
       margin: 16px 0;
       padding: 16px;
-      border-radius: 6px;
+      border-radius: 8px;
       border: 1px solid var(--gold);
       background: #f5efe1;
       box-shadow: 0 0 24px rgba(198, 164, 92, 0.25);
@@ -431,6 +511,17 @@
       font-size: 14px;
       letter-spacing: 0.06em;
       border: 1px solid var(--gold-bright);
+    }
+
+    .ending-note {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 8px;
+      border: 1px dashed rgba(23, 53, 44, 0.35);
+      background: rgba(255, 255, 255, 0.72);
+      font-size: 13px;
+      line-height: 1.8;
+      color: var(--forest);
     }
 
     .review-list {
@@ -456,10 +547,11 @@
 </head>
 <body>
   <div class="light-rays" id="lightRays"></div>
-  <canvas id="snowCanvas"></canvas>
+  <canvas id="fxCanvas"></canvas>
+  <div class="cinema-veil" id="cinemaVeil"></div>
 
   <div class="verdict-overlay" id="verdictOverlay" aria-live="polite">
-    <div class="verdict-mark" id="verdictMark">○</div>
+    <div class="verdict-mark" id="verdictMark">◎</div>
     <div class="verdict-text" id="verdictText">正解！</div>
     <div class="verdict-sub" id="verdictSub"></div>
   </div>
@@ -467,9 +559,9 @@
   <main class="signboard">
     <section class="inner-frame">
       <header class="header">
-        <div class="crest">Winter Journey · Reception</div>
-        <h1 class="hotel-title">HOTEL K</h1>
-        <p class="subtitle">鍵を開けて、小さな休息を受け取る</p>
+        <div class="chapter" id="chapterLabel">Chapter I · Prologue</div>
+        <h1 class="title" id="sceneTitle">Winter Journey</h1>
+        <p class="subtitle" id="sceneSubtitle">雪の道すがら、ほんのひと息の関門</p>
       </header>
 
       <div id="app"></div>
@@ -540,16 +632,60 @@
       }
     ];
 
-    let step = -1; // -1: オープニング物語, 0..4: 問題, 5: 結果
+    // -2: オープニング, -1: 案内＆条件ページ, 0..4: 問題, 5: 結果発表, 6: エンディング
+    let step = -2;
     let isJudging = false;
+    let isTransitioning = false;
     const responses = {};
 
     const app = document.getElementById("app");
+    const chapterLabel = document.getElementById("chapterLabel");
+    const sceneTitle = document.getElementById("sceneTitle");
+    const sceneSubtitle = document.getElementById("sceneSubtitle");
     const verdictOverlay = document.getElementById("verdictOverlay");
     const verdictMark = document.getElementById("verdictMark");
     const verdictText = document.getElementById("verdictText");
     const verdictSub = document.getElementById("verdictSub");
     const lightRays = document.getElementById("lightRays");
+    const cinemaVeil = document.getElementById("cinemaVeil");
+
+    function transitionTo(nextStep) {
+      if (isTransitioning) return;
+      isTransitioning = true;
+      cinemaVeil.classList.add("active");
+      setTimeout(() => {
+        step = nextStep;
+        render();
+        cinemaVeil.classList.remove("active");
+        setTimeout(() => {
+          isTransitioning = false;
+        }, 320);
+      }, 280);
+    }
+
+    function setHeader() {
+      if (step === -2) {
+        chapterLabel.textContent = "Chapter I · Prologue";
+        sceneTitle.textContent = "A Pause in the Snow";
+        sceneSubtitle.textContent = "旅の途中で、ほんの少し手を温める夜";
+      } else if (step === -1) {
+        chapterLabel.textContent = "Chapter II · The Rule";
+        sceneTitle.textContent = "Five Memory Keys";
+        sceneSubtitle.textContent = "甘い休息の扉を開くための案内";
+      } else if (step >= 0 && step < QUESTIONS.length) {
+        chapterLabel.textContent = `Chapter III · Trial ${step + 1}`;
+        sceneTitle.textContent = "Memory Gate";
+        sceneSubtitle.textContent = "ふたりの時間をたどる問いかけ";
+      } else if (step === QUESTIONS.length) {
+        chapterLabel.textContent = "Chapter IV · Result";
+        sceneTitle.textContent = "Light at the Crossing";
+        sceneSubtitle.textContent = "問いかけの行方";
+      } else {
+        chapterLabel.textContent = "Chapter V · Epilogue";
+        sceneTitle.textContent = "Before the Letter";
+        sceneSubtitle.textContent = "休息のあとに、本当の続きへ";
+      }
+    }
 
     function isCorrect(q) {
       const val = responses[q.id];
@@ -581,33 +717,66 @@
     }
 
     function render() {
-      if (step === -1) {
+      setHeader();
+
+      if (step === -2) {
         app.innerHTML = `
-          <div class="prologue">
-            <p class="prologue-line" id="p1">冷たい風が吹き抜ける冬の夜、ふたりの旅路は少しだけ足並みを乱していた。</p>
-            <p class="prologue-line" id="p2">立ち止まり、振り返り、それでも隣を歩くために差し出された三つの贈り物。</p>
-            <p class="prologue-line" id="p3">雪明かりの奥に見えた小さな扉――それが、今夜だけの休息「HOTEL K」。</p>
-            <p class="prologue-line em" id="p4">── 物語の続きへ、チェックインしますか？</p>
+          <div class="story-box scene-enter">
+            <p class="story-line" id="s1">雪の降る道すがら、ふたりの歩幅が少しだけズレた夜。</p>
+            <p class="story-line" id="s2">立ち止まり、見つめ直し、それでも同じ方角へ歩き出すために手渡された贈り物たち。</p>
+            <p class="story-line" id="s3">まだ道の途中だからこそ、先へ進む前にほんの少しだけ手を温める時間が必要だった。</p>
+            <p class="story-line" id="s4">ふたりの記憶の鍵をいくつか回せば、冷えた指先を溶かす甘い休息の扉が開く。</p>
+            <p class="story-line accent" id="s5">── 次の角を曲がる前に、記憶をたどってみようか。</p>
             <div class="actions">
-              <button class="btn-primary" id="startBtn">扉を押す</button>
+              <button class="btn-primary" id="toRuleBtn">案内へ進む</button>
             </div>
           </div>
         `;
-        ["p1", "p2", "p3", "p4"].forEach((id, idx) => {
+        ["s1", "s2", "s3", "s4", "s5"].forEach((id, i) => {
           setTimeout(() => {
             const el = document.getElementById(id);
             if (el) el.classList.add("show");
-          }, 260 + idx * 520);
+          }, 220 + i * 480);
         });
-        document.getElementById("startBtn").onclick = () => {
-          step = 0;
-          render();
-        };
+        document.getElementById("toRuleBtn").onclick = () => transitionTo(-1);
         return;
       }
 
-      if (step >= QUESTIONS.length) {
+      if (step === -1) {
+        app.innerHTML = `
+          <div class="story-box scene-enter">
+            <p class="story-line show" style="margin-bottom:8px;">
+              この先は、ふたりの記憶をたどる<strong>5つのクイズ</strong>。
+            </p>
+            <div class="condition-banner">
+              <div class="condition-label">GIFT CONDITION</div>
+              <div class="condition-big">5問中 3問以上 正解</div>
+              <div class="condition-sub">
+                条件達成で<strong>ミスタードーナツ 500円分</strong>の<br />
+                甘い休息ギフトを解放します
+              </div>
+            </div>
+            <ul class="rule-list">
+              <li>選択式・日付入力の問いが順番に現れます</li>
+              <li>迷ったときは、かっちゃんの一言ヒントも頼りにどうぞ</li>
+              <li>1問ごとに光と音のない祝福（または試練）が訪れます</li>
+            </ul>
+            <div class="actions">
+              <button class="btn-primary" id="startQuizBtn">最初の問いへ</button>
+            </div>
+          </div>
+        `;
+        document.getElementById("startQuizBtn").onclick = () => transitionTo(0);
+        return;
+      }
+
+      if (step === QUESTIONS.length) {
         renderResult();
+        return;
+      }
+
+      if (step > QUESTIONS.length) {
+        renderEnding();
         return;
       }
 
@@ -639,20 +808,22 @@
           : Array.isArray(current) && current.length > 0;
 
       app.innerHTML = `
-        <div class="progress-row">
-          <span class="badge">${q.level}</span>
-          <span>第 ${step + 1} / ${QUESTIONS.length} 問</span>
-        </div>
-        <h2 class="question">${q.text}</h2>
-        <div class="speech-bubble">
-          <div class="speaker">かっちゃん</div>
-          <div>${q.comment}</div>
-        </div>
-        ${bodyHtml}
-        <div class="actions">
-          <button type="button" class="btn-primary" id="nextBtn" ${canNext ? "" : "disabled"}>
-            ${step === QUESTIONS.length - 1 ? "最後の鍵を開ける" : "回答を確定する"}
-          </button>
+        <div class="scene-enter">
+          <div class="progress-row">
+            <span class="badge">${q.level}</span>
+            <span>第 ${step + 1} / ${QUESTIONS.length} 問</span>
+          </div>
+          <h2 class="question">${q.text}</h2>
+          <div class="speech-bubble">
+            <div class="speaker">かっちゃん</div>
+            <div>${q.comment}</div>
+          </div>
+          ${bodyHtml}
+          <div class="actions">
+            <button type="button" class="btn-primary" id="nextBtn" ${canNext ? "" : "disabled"}>
+              ${step === QUESTIONS.length - 1 ? "最後の鍵を開ける" : "回答を確定する"}
+            </button>
+          </div>
         </div>
       `;
 
@@ -684,8 +855,7 @@
         if (isJudging) return;
         const ok = isCorrect(q);
         showVerdict(ok, q.level, () => {
-          step += 1;
-          render();
+          transitionTo(step + 1);
         });
       };
     }
@@ -702,27 +872,24 @@
       }
 
       app.innerHTML = `
-        <div class="result-card">
-          <div class="crest">Result</div>
+        <div class="result-card scene-enter">
           <div class="score-num">${score} <span style="font-size:18px;">/ ${QUESTIONS.length} 問正解</span></div>
 
           <div class="reward-box ${passed ? "" : "fail"}">
             ${
               passed
                 ? `
-                  <div style="font-weight:700;color:var(--forest);font-size:16px;">扉が開きました — 小さな休息</div>
+                  <div style="font-weight:700;color:var(--forest);font-size:16px;">甘い休息の扉が開きました</div>
                   <p style="font-size:13px;line-height:1.7;margin:8px 0 0;">
                     ミスタードーナツ 500円分ギフトを解放しました。<br />
-                    雪明かりのなかで、あたたかいひとときをどうぞ。
+                    次のページで、休息と続きの案内をお渡しします。
                   </p>
-                  <a class="gift-link" href="${GIFT_URL}" target="_blank" rel="noopener noreferrer">
-                    ギフトを受け取る（500円分）
-                  </a>
                 `
                 : `
-                  <div style="font-weight:700;color:var(--ng);font-size:16px;">鍵はまだ閉ざされています</div>
+                  <div style="font-weight:700;color:var(--ng);font-size:16px;">今回は条件に届きませんでした</div>
                   <p style="font-size:13px;line-height:1.7;margin:8px 0 0;">
-                    今回はギフトの解放には届きませんでした（3問以上で解放）。
+                    それでも、ここまで一緒に歩いてきた時間は本物。<br />
+                    次のページへ進んでください。
                   </p>
                 `
             }
@@ -739,54 +906,110 @@
               )
               .join("")}
           </div>
+
+          <div class="actions">
+            <button type="button" class="btn-primary" id="toEndingBtn">次へ</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("toEndingBtn").onclick = () => transitionTo(QUESTIONS.length + 1);
+    }
+
+    function renderEnding() {
+      const results = QUESTIONS.map((q) => ({ q, ok: isCorrect(q) }));
+      const score = results.filter((r) => r.ok).length;
+      const passed = score >= 3;
+
+      app.innerHTML = `
+        <div class="story-box scene-enter">
+          <p class="story-line show">小さな休息の灯りがともる。</p>
+          <p class="story-line show">
+            正解でも、少し迷ったとしても――ここまで一緒に歩いてきたこと自体が、この旅の答え。
+            まずは温かい飲み物と甘いひとときで、冷えた息を整えてほしい。
+          </p>
+
+          ${
+            passed
+              ? `
+                <div class="reward-box" style="margin:14px 0;">
+                  <div style="font-size:12px;color:var(--burgundy);font-weight:700;">SWEET PAUSE</div>
+                  <a class="gift-link" href="${GIFT_URL}" target="_blank" rel="noopener noreferrer">
+                    ミスタードーナツ 500円分を受け取る
+                  </a>
+                </div>
+              `
+              : ""
+          }
+
+          <div class="ending-note">
+            そして、ひと息つき終えたなら、<strong>次の紙きれ</strong>を手に取ってみて。<br />
+            そこには、言葉にしきれなかった想いを綴った<strong>3つ目の贈り物</strong>への案内が待っている。
+          </div>
+
+          <p class="story-line accent show" style="margin-top:16px;">
+            ── 休息のあとに、本当の続きへ。
+          </p>
         </div>
       `;
     }
 
-    // 雪パーティクル演出
-    const canvas = document.getElementById("snowCanvas");
+    // 雪＋金色の星屑パーティクル演出
+    const canvas = document.getElementById("fxCanvas");
     const ctx = canvas.getContext("2d");
-    let flakes = [];
+    let particles = [];
 
-    function resizeSnow() {
+    function resizeFx() {
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
-      const count = Math.min(95, Math.max(45, Math.floor(canvas.width / 16)));
-      flakes = Array.from({ length: count }, () => ({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height,
-        r: 1.2 + Math.random() * 2.8,
-        vy: 0.55 + Math.random() * 1.2,
-        vx: -0.35 + Math.random() * 0.7,
-        drift: Math.random() * Math.PI * 2,
-        alpha: 0.25 + Math.random() * 0.65
-      }));
+      const total = Math.min(120, Math.max(60, Math.floor(canvas.width / 13)));
+      particles = Array.from({ length: total }, (_, idx) => {
+        const isSparkle = idx % 4 === 0;
+        return {
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          r: isSparkle ? 1.1 + Math.random() * 2.1 : 1.3 + Math.random() * 2.7,
+          vy: isSparkle ? 0.25 + Math.random() * 0.5 : 0.55 + Math.random() * 1.15,
+          vx: -0.35 + Math.random() * 0.7,
+          drift: Math.random() * Math.PI * 2,
+          alpha: isSparkle ? 0.35 + Math.random() * 0.65 : 0.25 + Math.random() * 0.6,
+          isSparkle,
+          twinkle: Math.random() * Math.PI * 2
+        };
+      });
     }
 
-    function drawSnow() {
+    function drawFx() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      for (const f of flakes) {
-        f.drift += 0.015;
-        f.y += f.vy;
-        f.x += f.vx + Math.sin(f.drift) * 0.35;
-        if (f.y > canvas.height + 8) {
-          f.y = -8;
-          f.x = Math.random() * canvas.width;
+      for (const p of particles) {
+        p.drift += 0.014;
+        p.twinkle += 0.045;
+        p.y += p.vy;
+        p.x += p.vx + Math.sin(p.drift) * (p.isSparkle ? 0.55 : 0.35);
+
+        if (p.y > canvas.height + 10) {
+          p.y = -10;
+          p.x = Math.random() * canvas.width;
         }
-        if (f.x > canvas.width + 8) f.x = -8;
-        if (f.x < -8) f.x = canvas.width + 8;
+        if (p.x > canvas.width + 10) p.x = -10;
+        if (p.x < -10) p.x = canvas.width + 10;
 
         ctx.beginPath();
-        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(251, 248, 241, ${f.alpha})`;
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        if (p.isSparkle) {
+          const a = p.alpha * (0.55 + 0.45 * Math.sin(p.twinkle));
+          ctx.fillStyle = `rgba(240, 215, 156, ${a})`;
+        } else {
+          ctx.fillStyle = `rgba(251, 248, 241, ${p.alpha})`;
+        }
         ctx.fill();
       }
-      requestAnimationFrame(drawSnow);
+      requestAnimationFrame(drawFx);
     }
 
-    window.addEventListener("resize", resizeSnow);
-    resizeSnow();
-    drawSnow();
+    window.addEventListener("resize", resizeFx);
+    resizeFx();
+    drawFx();
     render();
   </script>
 </body>
